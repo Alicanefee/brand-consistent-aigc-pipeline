@@ -11,10 +11,10 @@ back on-brand product images and a short video, with nothing published unless a 
 
 | # | Question | Target | Result |
 |---|---|---|---|
-| 1 | Does the LoRA make images look more like the product? | Better in at least 9 of 12 pairs | *not measured* |
-| 2 | Do briefs reach approval without rework? | At least 70% within 3 attempts | *not measured* |
-| 3 | Does the gate stop bad images? | Lets through at most 10% of images a person rejects | *not measured* |
-| 4 | How fast is one image on a T4? | Under 60 s | *not measured* |
+| 1 | Does the LoRA make images look more like the product? | Better in at least 9 of 12 pairs | **Met: 12 of 12**, on 3D renders (see 4) |
+| 2 | Do briefs reach approval without rework? | At least 70% within 3 attempts | 3 of 3 passed the automatic check (1, 1 and 2 attempts); **too few to conclude**, and no person has approved them yet |
+| 3 | Does the gate stop bad images? | Lets through at most 10% of images a person rejects | *not measured*: needs a person's labels. Warning sign in section 4 |
+| 4 | How fast is one image on a T4? | Under 60 s | **Met: 28.6 s** (median of 3) |
 | 5 | Can anything be exported without approval? | Never | **Met**: the only path to export passes approval (automated test) |
 
 ## 3. Solution
@@ -32,15 +32,49 @@ Design choices:
 
 ## 4. Results
 
+All measured on 2026-12-11 on one Colab Tesla T4.
+
 | Area | Where | Status |
 |---|---|---|
-| LoRA off/on | `results/lora/` | not measured |
-| Speed and VRAM | [BENCHMARK.md](BENCHMARK.md) | not measured |
+| LoRA off/on | `results/lora/` | measured |
+| Speed and VRAM | [BENCHMARK.md](BENCHMARK.md) | measured on T4; FLUX and A100 not run |
+| Brief to approval | below | run on 3 briefs, stopped at human approval |
 | Gate against a person | `scripts/qa_agreement.py` | not measured |
-| Watermark survival | [GOVERNANCE.md](GOVERNANCE.md#6-invisible-watermark) | measured on synthetic images |
+| Watermark survival | [GOVERNANCE.md](GOVERNANCE.md#6-invisible-watermark) | measured |
 
-LoRA training settings (planned; record the actual ones): rank 16, alpha 16, learning rate 1e-4, 800 steps,
-batch 1, 1024 px, min-SNR gamma 5.
+### LoRA
+
+| 12 pairs, same prompt and seed | Without | With |
+|---|---|---|
+| CLIP similarity to 5 unseen product images | 0.652 | **0.826** |
+| Pixels in brand colours | 83% | **98%** |
+| CLIP match with the prompt | 0.284 | 0.279 |
+| Accepted by the automatic check | 12 | 12 |
+
+Trained on 25 images: rank 16, alpha 16, learning rate 1e-4, 800 steps, batch 1, 1024 px, min-SNR gamma 5,
+8-bit Adam. About 48 minutes on a T4.
+
+Read this with care:
+
+- **The product images are 3D renders** of the sample brand's cup (`scripts/render_product.py`), not photos.
+- **Part of the gain may be background.** The renders have plain backdrops, and the LoRA sometimes copies them in
+  place of the requested scene. CLIP similarity cannot separate the cup from its background.
+- **The design is not always right.** In the ComfyUI run the cup came out with a cream rim and no green band.
+
+### The check is too lenient about brand
+
+It accepted all 12 images made *without* the LoRA, where the cup is not the brand's cup. It asks whether there is
+a good-looking cup, not whether it is *this* cup. **The automatic check does not guarantee brand consistency**;
+the person approving does. Next step: compare with reference images inside the check.
+
+### Other runs
+
+| Run | Result |
+|---|---|
+| Same seed twice (diffusers) | identical image |
+| 4 images at once | out of memory; fits with VAE slicing (12.8 GB), at 31.4 s/image (one run), so no faster |
+| ComfyUI, base and LoRA workflows | both work: 68.7 s and 50.0 s, including model loading |
+| Video, SVD XT, 25 frames | 455 s for 3.6 s of video, 13.3 GB |
 
 ## 5. Platform requirements and feedback
 
@@ -56,8 +90,8 @@ Found while building.
 ## 6. Limits
 
 One product, one brand, one person's labels. The scores are similarity measures, not proof that customers
-prefer the images. Nothing has run under real load.
+prefer the images. Everything ran once, on one GPU. Nothing has run under real load.
 
 ## 7. Next steps
 
-Measure rows 1-4. Then: a hosted API as a second generator, approver login, object storage.
+A brand check against reference images, a person's labels for row 3, and real product photos. Then: a hosted API as a second generator, approver login, object storage.

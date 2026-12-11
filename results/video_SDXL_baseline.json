@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-11",
+  "model": "stabilityai/stable-video-diffusion-img2vid-xt",
+  "gpu": "Tesla T4",
+  "frames": 25,
+  "fps": 7,
+  "video_seconds": 3.57,
+  "steps": 25,
+  "motion": 90,
+  "seed": 20261211,
+  "generation_seconds": 454.6,
+  "peak_vram_gb": 13.25,
+  "offload": true
+}

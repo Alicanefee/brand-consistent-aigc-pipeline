@@ -28,16 +28,27 @@ flowchart LR
 
 | Module | Code | Tested without a GPU | Run on a GPU |
 |---|---|---|---|
-| A. Image generation (diffusers, ComfyUI) | done | yes: tiny models; ComfyUI API mocked | **not yet** |
-| B. Brand LoRA | done | data preparation | **not yet**: needs photos |
-| C. Image to video | done | no | **not yet** |
-| D. VLM check | done | yes: scripted answers, tiny model | **not yet** |
-| E. Agent loop, approval, audit log | done | yes | **not yet** |
+| A. Image generation (diffusers, ComfyUI) | done | yes: tiny models; ComfyUI API mocked | yes: SDXL, LCM, ComfyUI. FLUX **not yet** |
+| B. Brand LoRA | done | data preparation | yes, on 3D renders; real photos **not yet** |
+| C. Image to video | done | no | yes |
+| D. VLM check | done | yes: scripted answers, tiny model | yes; agreement with a person **not yet** |
+| E. Agent loop, approval, audit log | done | yes | yes, up to human approval |
 | E. n8n workflow | done | links only; not imported into n8n yet | **not yet** |
-| F. Benchmark | done | yes: tiny model | **not yet** |
+| F. Benchmark | done | yes: tiny model | yes: T4. A100 **not yet** |
 | G. Watermark, C2PA | done | yes | not needed |
 | H. Dockerfile | done | not built yet | **not yet** |
 | BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | not needed; **no live call yet** |
+
+## Measured on a Tesla T4
+
+| What | Result |
+|---|---|
+| SDXL, 1024 px, 30 steps | 28.6 s per image, 12.1 GB |
+| SDXL + LCM, 4 steps | 6.5 s per image (quality not compared) |
+| Brand LoRA: closer to the product | 12 of 12 pairs (product images are 3D renders) |
+| Known weakness | the automatic check does not notice a cup that is not the brand's |
+
+Details: [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/REPORT.md](docs/REPORT.md).
 
 ## Run it on ByteDance models
 

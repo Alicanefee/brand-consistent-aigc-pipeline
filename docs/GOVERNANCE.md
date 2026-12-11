@@ -45,23 +45,23 @@ a run with a broken log cannot continue. Limits: removing the last records needs
 ## 6. Invisible watermark
 
 Measured on CPU, 2026-12-11, on 10 **synthetic** 1024x1024 textures (`results/watermark_synthetic.csv`,
-`scripts/watermark_test.py`). To be repeated on real generated images.
+`scripts/watermark_test.py`), and on 7 **generated** SDXL images (`results/watermark_generated.csv`).
 
-| Edit | `dwtDct` read correctly | `dwtDctSvd` read correctly |
-|---|---|---|
-| none | 10/10 | 10/10 |
-| JPEG quality 90 | 0/10 | 10/10 |
-| JPEG quality 70 | 0/10 | 10/10 |
-| JPEG quality 50 | 0/10 | 9/10 |
-| resize to 50% and back | 10/10 | 10/10 |
-| blur radius 2 | 0/10 | 10/10 |
-| brightness +20% | 5/10 | 3/10 |
-| resize to 50% (kept small) | 0/10 | 0/10 |
-| crop 10% | 0/10 | 0/10 |
-| rotate 2 degrees | 0/10 | 0/10 |
+| Edit | `dwtDct` synthetic | `dwtDct` generated | `dwtDctSvd` synthetic | `dwtDctSvd` generated |
+|---|---|---|---|---|
+| none | 10/10 | **0/7** | 10/10 | 7/7 |
+| JPEG quality 90 | 0/10 | 0/7 | 10/10 | 7/7 |
+| JPEG quality 70 | 0/10 | 0/7 | 10/10 | 7/7 |
+| JPEG quality 50 | 0/10 | 0/7 | 9/10 | 5/7 |
+| resize to 50% and back | 10/10 | 0/7 | 10/10 | 7/7 |
+| blur radius 2 | 0/10 | 0/7 | 10/10 | 7/7 |
+| brightness +20% | 5/10 | 0/7 | 3/10 | **0/7** |
+| resize to 50% (kept small) | 0/10 | 0/7 | 0/10 | 0/7 |
+| crop 10% | 0/10 | 0/7 | 0/10 | 0/7 |
+| rotate 2 degrees | 0/10 | 0/7 | 0/10 | 0/7 |
 
-**Decision:** `dwtDctSvd`. The faster `dwtDct` did not survive even light JPEG compression here, and social
-platforms recompress uploads. Neither survives cropping, so a missing watermark proves nothing.
+**Decision:** `dwtDctSvd`. The faster `dwtDct` could not be read from generated images even unedited.
+`dwtDctSvd` survives JPEG but not a brightness change, resizing or cropping, so a missing watermark proves nothing.
 
 ## 7. C2PA content credentials
 

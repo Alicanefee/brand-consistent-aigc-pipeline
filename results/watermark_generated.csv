@@ -1,0 +1,21 @@
+date,images,source,method,attack,read_perfectly,mean_bit_accuracy
+2026-12-11,7,generated,dwtDct,none,0,0.487
+2026-12-11,7,generated,dwtDct,JPEG quality 90,0,0.491
+2026-12-11,7,generated,dwtDct,JPEG quality 70,0,0.451
+2026-12-11,7,generated,dwtDct,JPEG quality 50,0,0.429
+2026-12-11,7,generated,dwtDct,resize to 50% and back,0,0.522
+2026-12-11,7,generated,dwtDct,resize to 50%,0,0.469
+2026-12-11,7,generated,dwtDct,crop 10% from top and left,0,0.438
+2026-12-11,7,generated,dwtDct,brightness +20%,0,0.607
+2026-12-11,7,generated,dwtDct,rotate 2 degrees,0,0.451
+2026-12-11,7,generated,dwtDct,blur radius 2,0,0.455
+2026-12-11,7,generated,dwtDctSvd,none,7,1.0
+2026-12-11,7,generated,dwtDctSvd,JPEG quality 90,7,1.0
+2026-12-11,7,generated,dwtDctSvd,JPEG quality 70,7,1.0
+2026-12-11,7,generated,dwtDctSvd,JPEG quality 50,5,0.982
+2026-12-11,7,generated,dwtDctSvd,resize to 50% and back,7,1.0
+2026-12-11,7,generated,dwtDctSvd,resize to 50%,0,0.562
+2026-12-11,7,generated,dwtDctSvd,crop 10% from top and left,0,0.562
+2026-12-11,7,generated,dwtDctSvd,brightness +20%,0,0.098
+2026-12-11,7,generated,dwtDctSvd,rotate 2 degrees,0,0.554
+2026-12-11,7,generated,dwtDctSvd,blur radius 2,7,1.0

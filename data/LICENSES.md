@@ -16,4 +16,5 @@ leave out of the captions is what the LoRA learns as "the brand".
 
 The photos themselves are not in Git. EXIF data, including GPS position, is removed from the training copies.
 
-**Status: no photos collected yet.**
+**Status: no photos collected yet.** The measured LoRA used 30 3D renders made by `scripts/render_product.py`
+(licence: own), because the sample brand's cup does not exist.

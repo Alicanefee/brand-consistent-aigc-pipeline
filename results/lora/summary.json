@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-11",
+  "gpu": "Tesla T4",
+  "seeds": [1, 2, 3],
+  "lora_scale": 0.8,
+  "holdout_photos": 5,
+  "similarity_to_brand": {"pairs": 12, "without_lora": 0.6523, "with_lora": 0.826, "lora_better_in": 12},
+  "clip_score": {"pairs": 12, "without_lora": 0.2843, "with_lora": 0.2792, "lora_better_in": 7},
+  "brand_score": {"pairs": 12, "without_lora": 1.0, "with_lora": 1.0, "lora_better_in": 0},
+  "palette_coverage": {"pairs": 12, "without_lora": 0.8327, "with_lora": 0.9779, "lora_better_in": 12},
+  "accepted_by_gate": {"off": 12, "on": 12}
+}

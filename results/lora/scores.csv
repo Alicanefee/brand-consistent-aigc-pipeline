@@ -1,0 +1,25 @@
+scene,seed,lora,file,similarity_to_brand,clip_score,brand_score,palette_coverage,decision
+on a rustic breakfast table,1,off,0_1_off.png,0.6492,0.273,1.0,0.9308,accept
+on a rustic breakfast table,1,on,0_1_on.png,0.7878,0.2732,1.0,0.9957,accept
+on a rustic breakfast table,2,off,0_2_off.png,0.6501,0.2623,1.0,0.9327,accept
+on a rustic breakfast table,2,on,0_2_on.png,0.8051,0.2535,1.0,0.9988,accept
+on a rustic breakfast table,3,off,0_3_off.png,0.6326,0.2466,1.0,0.9357,accept
+on a rustic breakfast table,3,on,0_3_on.png,0.8125,0.2627,1.0,0.9937,accept
+on a tidy office desk,1,off,1_1_off.png,0.698,0.3272,1.0,0.8743,accept
+on a tidy office desk,1,on,1_1_on.png,0.8529,0.2462,1.0,0.9998,accept
+on a tidy office desk,2,off,1_2_off.png,0.6709,0.2984,1.0,0.8937,accept
+on a tidy office desk,2,on,1_2_on.png,0.8405,0.2744,1.0,1.0,accept
+on a tidy office desk,3,off,1_3_off.png,0.6317,0.2686,1.0,0.7967,accept
+on a tidy office desk,3,on,1_3_on.png,0.8767,0.2862,1.0,0.9853,accept
+by a window on a rainy day,1,off,2_1_off.png,0.6771,0.3183,1.0,0.86,accept
+by a window on a rainy day,1,on,2_1_on.png,0.8227,0.3006,1.0,0.9852,accept
+by a window on a rainy day,2,off,2_2_off.png,0.6686,0.2948,1.0,0.7378,accept
+by a window on a rainy day,2,on,2_2_on.png,0.8205,0.2886,1.0,0.8041,accept
+by a window on a rainy day,3,off,2_3_off.png,0.6601,0.2911,1.0,0.6517,accept
+by a window on a rainy day,3,on,2_3_on.png,0.7824,0.2997,1.0,0.9917,accept
+on a stone kitchen counter,1,off,3_1_off.png,0.5704,0.2557,1.0,0.7657,accept
+on a stone kitchen counter,1,on,3_1_on.png,0.8182,0.2773,1.0,0.9932,accept
+on a stone kitchen counter,2,off,3_2_off.png,0.7005,0.2786,1.0,0.7538,accept
+on a stone kitchen counter,2,on,3_2_on.png,0.8364,0.287,1.0,0.9971,accept
+on a stone kitchen counter,3,off,3_3_off.png,0.6183,0.2966,1.0,0.8598,accept
+on a stone kitchen counter,3,on,3_3_on.png,0.8563,0.301,1.0,0.9907,accept

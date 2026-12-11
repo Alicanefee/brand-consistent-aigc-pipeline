@@ -1,0 +1,10 @@
+date,gpu,gpu_gb,label,kind,dtype,attention,compiled,offload,size,steps,batch,seed,runs,s_per_image_median,s_per_image_min,s_per_image_max,peak_vram_gb,load_s,first_call_s,status,torch,diffusers
+2026-12-11,Tesla T4,15.6,SDXL baseline,sdxl,float16,sdpa,False,False,1024,30,1,20261211,3,28.632,26.006,32.425,12.14,111.6,26.15,ok,2.14.1+cu130,0.43.0
+2026-12-11,Tesla T4,15.6,SDXL 768px,sdxl,float16,sdpa,False,False,768,30,1,20261211,3,19.175,18.075,19.893,10.08,30.8,19.81,ok,2.14.1+cu130,0.43.0
+2026-12-11,Tesla T4,15.6,SDXL 8 steps,sdxl,float16,sdpa,False,False,1024,8,1,20261211,3,9.742,9.275,10.127,12.14,29.8,10.79,ok,2.14.1+cu130,0.43.0
+2026-12-11,Tesla T4,15.6,SDXL batch 4,sdxl,float16,sdpa,False,False,1024,30,4,20261211,3,,,,,28.7,134.84,out of GPU memory,2.14.1+cu130,0.43.0
+2026-12-11,Tesla T4,15.6,SDXL without SDPA,sdxl,float16,eager,False,False,1024,30,1,20261211,3,40.555,40.123,40.584,10.61,27.8,43.57,ok,2.14.1+cu130,0.43.0
+2026-12-11,Tesla T4,15.6,SDXL torch.compile,sdxl,float16,sdpa,True,False,1024,30,1,20261211,3,30.765,30.25,31.613,12.09,28.8,204.96,ok,2.14.1+cu130,0.43.0
+2026-12-11,Tesla T4,15.6,"SDXL + LCM, 4 steps",sdxl-lcm,float16,sdpa,False,False,1024,4,1,20261211,3,6.483,6.28,6.73,12.31,34.5,8.12,ok,2.14.1+cu130,0.43.0
+2026-12-11,Tesla T4,15.6,"SDXL + LCM, 8 steps",sdxl-lcm,float16,sdpa,False,False,1024,8,1,20261211,3,12.423,11.646,12.453,12.31,30.6,13.6,ok,2.14.1+cu130,0.43.0
+2026-12-11,Tesla T4,15.6,"SDXL + LCM, 4 steps, batch 4",sdxl-lcm,float16,sdpa,False,False,1024,4,4,20261211,3,,,,,31.8,29.91,out of GPU memory,2.14.1+cu130,0.43.0
