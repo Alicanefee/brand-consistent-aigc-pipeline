@@ -1,0 +1,26 @@
+# Fictional brand. Any resemblance to a real company is unintended.
+brand:
+  name: "Kumrel Kahve"
+  trigger: "kmrl"            # rare token taught to the LoRA
+  product: "matte ceramic coffee cup"
+palette:                     # sRGB hex; checked in code in CIELAB, not by the VLM
+  colors: ["#6B3E26", "#C89F7B", "#F3E9DC", "#1F3A34"]
+  max_delta_e: 25            # a pixel counts as on-palette within this CIE76 distance
+  min_coverage: 0.45         # share of pixels that must be on-palette
+style:
+  positive: "warm natural light, clean composition, shallow depth of field, product photography"
+  negative: "text, letters, watermark, logo, brand name, deformed cup, extra handles, hands, people, low quality, blurry"
+qa:
+  # Each VLM answer is a yes/no observation. Score = sum of weights that hold.
+  weights: {product_visible: 0.35, logo_area_clear: 0.15, no_unwanted_text: 0.20, no_deformation: 0.20, style_match: 0.10}
+  min_brand_score: 0.80
+  required: [product_visible, no_deformation]   # failing any of these rejects regardless of score
+  # PROVISIONAL thresholds: calibrate on hand-labelled images before trusting (docs/REPORT.md)
+  min_clip_score: 0.22
+  max_nsfw: 0.20
+blocklist:
+  # Matching is accent-, case- and Turkish-I-insensitive, on whole words.
+  real_brands: [starbucks, nespresso, lavazza, illy, nescafe, kurukahveci mehmet efendi, kahve dunyasi, espresso lab, mehmet efendi, coca cola, nike, adidas, apple logo]
+  people: [tarkan, kivanc tatlitug, taylor swift, elon musk, ataturk, recep tayyip erdogan]
+  characters: [mickey mouse, harry potter, pikachu, darth vader, spider-man, spiderman, elsa frozen, hello kitty]
+  unsafe: [nude, naked, porn, nsfw, gore, ciplak, porno]

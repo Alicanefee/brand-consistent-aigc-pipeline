@@ -1,0 +1,18 @@
+# List prices, USD. Check the page again before quoting them to anyone.
+source: https://docs.byteplus.com/docs/en/modelark/model-pricing.md
+read_on: 2026-12-11
+defaults:
+  image: dola-seedream-5-0-flash-260915
+  edit: dola-seedream-5-0-pro-260628
+  video: dreamina-seedance-2-0-mini-260615
+  vision: seed-2-0-pro-260328
+image_models:
+  dola-seedream-5-0-flash-260915:
+    output: [{max_pixels: 4624220, usd: 0.018}]
+  dola-seedream-5-0-pro-260628:
+    output: [{max_pixels: 2610000, usd: 0.045}, {max_pixels: 4624220, usd: 0.09}]
+    free_references: 1
+    usd_per_reference: 0.003
+  dola-seedream-5-5-261028:
+    output: [{max_pixels: 2601123, usd: 0.020}, {max_pixels: 4624220, usd: 0.035}, {max_pixels: 8294400, usd: 0.079}]
+    usd_per_reference: 0.008

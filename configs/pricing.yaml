@@ -1,0 +1,6 @@
+# usd_per_hour stays null until you look it up. Cost is only printed when price,
+# source and date are ALL filled in, so no invented cost can reach BENCHMARK.md.
+gpus:
+  "Tesla T4":   {usd_per_hour: null, source: null, date: null}
+  "A100":       {usd_per_hour: null, source: null, date: null}
+  "L4":         {usd_per_hour: null, source: null, date: null}

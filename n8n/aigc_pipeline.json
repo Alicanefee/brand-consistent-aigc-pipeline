@@ -1,0 +1,622 @@
+{
+  "name": "AIGC pipeline",
+  "nodes": [
+    {
+      "id": "01378d6f-b543-5569-9eaf-617446524602",
+      "name": "Brief webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aigc-brief",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "73be793c-a7fd-5336-9162-17b348790221"
+    },
+    {
+      "id": "104f62a1-9f3e-5caa-8518-5030aae099a0",
+      "name": "Start run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs",
+        "options": {
+          "timeout": 900000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ brief: $json.body.brief, requested_by: $json.body.requested_by || 'n8n' }) }}"
+      }
+    },
+    {
+      "id": "542c3dd8-9209-5a6b-95a3-895e182fb635",
+      "name": "Specified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "246e01d7-b754-5e67-9153-5e131c80dc1e",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "SPECIFIED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9cb33807-bb1a-5ab1-a334-26bd64e20a51",
+      "name": "Generate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/generate",
+        "options": {
+          "timeout": 900000
+        }
+      }
+    },
+    {
+      "id": "59811115-eefe-5c25-ba41-8d920e7f1356",
+      "name": "Generated?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "568c4b58-a232-5058-89f3-c2e268b75493",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "GENERATED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "67aac2d4-647a-5602-8c3e-cdca82a87dd6",
+      "name": "VLM check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/check",
+        "options": {
+          "timeout": 900000
+        }
+      }
+    },
+    {
+      "id": "70316060-c26d-5b9c-9535-8b9402bf4ed4",
+      "name": "QA passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "dfe4db0f-e7ee-53bc-9efb-3fac0613d150",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "AWAITING_APPROVAL",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d1437dce-387c-5de1-9041-c6f6c78dbefd",
+      "name": "Revise prompt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/revise",
+        "options": {
+          "timeout": 900000
+        }
+      }
+    },
+    {
+      "id": "154f084f-8fce-5355-90fe-601d43f9c751",
+      "name": "Retry allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9da02aee-c477-5de3-8545-fc190d4ef367",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "SPECIFIED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "eb811bf5-34d3-5f4a-b532-27d14ce633c9",
+      "name": "Prepare approval",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "run_id",
+              "type": "string",
+              "value": "={{ $json.run_id }}"
+            },
+            {
+              "id": "a2",
+              "name": "state",
+              "type": "string",
+              "value": "={{ $json.state }}"
+            },
+            {
+              "id": "a3",
+              "name": "attempts",
+              "type": "number",
+              "value": "={{ $json.attempts }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "282539c9-26fa-5681-88d3-97994803f8d3",
+      "name": "Wait for approval",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Görsel onayı",
+        "formDescription": "=Run {{ $json.run_id }} ({{ $json.state }}). Görsel: runs/{{ $json.run_id }}/",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Karar",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "approve"
+                  },
+                  {
+                    "option": "request_changes"
+                  },
+                  {
+                    "option": "reject"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Ad Soyad",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Not"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "webhookId": "6176a22c-287c-5774-9da7-f811f4f66019"
+    },
+    {
+      "id": "71971793-8a92-5f21-bb83-c1ae77d5a366",
+      "name": "Record decision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs/{{ $('Prepare approval').item.json.run_id }}/decision",
+        "options": {
+          "timeout": 900000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ decision: $json['Karar'], by: $json['Ad Soyad'], note: $json['Not'] || '' }) }}"
+      }
+    },
+    {
+      "id": "d92e2b82-07e4-532d-9ab5-436a3230c39f",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "34d9b570-52f4-563c-8171-0abcc12f0b1b",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "APPROVED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cfc53236-3f6d-5a3b-b38d-dcd5753048bd",
+      "name": "Export",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/export",
+        "options": {
+          "timeout": 900000
+        }
+      }
+    },
+    {
+      "id": "7bba526c-e345-5de2-8896-161577a46a0d",
+      "name": "Changes wanted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "83f270d0-8577-5d05-81a7-71498c6f6acc",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "QA_FAILED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0854f3da-de4f-562b-b324-4df856b94993",
+      "name": "Stopped",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        480
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Brief webhook": {
+      "main": [
+        [
+          {
+            "node": "Start run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start run": {
+      "main": [
+        [
+          {
+            "node": "Specified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Specified?": {
+      "main": [
+        [
+          {
+            "node": "Generate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stopped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate": {
+      "main": [
+        [
+          {
+            "node": "Generated?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generated?": {
+      "main": [
+        [
+          {
+            "node": "VLM check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stopped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VLM check": {
+      "main": [
+        [
+          {
+            "node": "QA passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QA passed?": {
+      "main": [
+        [
+          {
+            "node": "Prepare approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revise prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revise prompt": {
+      "main": [
+        [
+          {
+            "node": "Retry allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry allowed?": {
+      "main": [
+        [
+          {
+            "node": "Generate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare approval": {
+      "main": [
+        [
+          {
+            "node": "Wait for approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for approval": {
+      "main": [
+        [
+          {
+            "node": "Record decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record decision": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Export",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Changes wanted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Changes wanted?": {
+      "main": [
+        [
+          {
+            "node": "Revise prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stopped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

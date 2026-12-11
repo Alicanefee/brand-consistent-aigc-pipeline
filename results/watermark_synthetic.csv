@@ -1,0 +1,21 @@
+date,images,source,method,attack,read_perfectly,mean_bit_accuracy
+2026-12-11,10,synthetic,dwtDct,none,10,1.0
+2026-12-11,10,synthetic,dwtDct,JPEG quality 90,0,0.903
+2026-12-11,10,synthetic,dwtDct,JPEG quality 70,0,0.662
+2026-12-11,10,synthetic,dwtDct,JPEG quality 50,0,0.628
+2026-12-11,10,synthetic,dwtDct,resize to 50% and back,10,1.0
+2026-12-11,10,synthetic,dwtDct,resize to 50%,0,0.566
+2026-12-11,10,synthetic,dwtDct,crop 10% from top and left,0,0.438
+2026-12-11,10,synthetic,dwtDct,brightness +20%,5,0.966
+2026-12-11,10,synthetic,dwtDct,rotate 2 degrees,0,0.459
+2026-12-11,10,synthetic,dwtDct,blur radius 2,0,0.566
+2026-12-11,10,synthetic,dwtDctSvd,none,10,1.0
+2026-12-11,10,synthetic,dwtDctSvd,JPEG quality 90,10,1.0
+2026-12-11,10,synthetic,dwtDctSvd,JPEG quality 70,10,1.0
+2026-12-11,10,synthetic,dwtDctSvd,JPEG quality 50,9,0.997
+2026-12-11,10,synthetic,dwtDctSvd,resize to 50% and back,10,1.0
+2026-12-11,10,synthetic,dwtDctSvd,resize to 50%,0,0.528
+2026-12-11,10,synthetic,dwtDctSvd,crop 10% from top and left,0,0.456
+2026-12-11,10,synthetic,dwtDctSvd,brightness +20%,3,0.959
+2026-12-11,10,synthetic,dwtDctSvd,rotate 2 degrees,0,0.472
+2026-12-11,10,synthetic,dwtDctSvd,blur radius 2,10,1.0

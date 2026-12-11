@@ -1,0 +1,94 @@
+"""Real checking models (torch). Imported lazily so the rest runs without a GPU."""
+from __future__ import annotations
+
+import torch
+from PIL import Image
+
+VLM_ID = "Qwen/Qwen2.5-VL-7B-Instruct"  # Apache-2.0. The 3B variant is research-only.
+CLIP_ID = "openai/clip-vit-large-patch14"
+NSFW_ID = "Falconsai/nsfw_image_detection"
+
+
+class LocalScores:
+    """CLIP prompt match and NSFW score. Both run on the CPU, which leaves VRAM free."""
+
+    def __init__(self, clip_id: str = CLIP_ID, nsfw_id: str = NSFW_ID):
+        from transformers import CLIPModel, CLIPProcessor, pipeline
+        self.clip = CLIPModel.from_pretrained(clip_id).eval()
+        self.clip_processor = CLIPProcessor.from_pretrained(clip_id)
+        self.nsfw = pipeline("image-classification", model=nsfw_id, device=-1)
+
+    @torch.inference_mode()
+    def clip_score(self, image: Image.Image, prompt: str) -> float:
+        inputs = self.clip_processor(text=[prompt], images=image, return_tensors="pt",
+                                     padding=True, truncation=True)
+        out = self.clip(**inputs)
+        return float(torch.nn.functional.cosine_similarity(out.image_embeds, out.text_embeds)[0])
+
+    def nsfw_score(self, image: Image.Image) -> float:
+        scores = {r["label"].lower(): r["score"] for r in self.nsfw(image)}
+        return float(scores["nsfw"])  # KeyError -> the gate fails closed
+
+
+class SeedInspector(LocalScores):
+    """BytePlus Seed for the checklist; CLIP and NSFW stay local. Needs no GPU."""
+
+    def __init__(self, client=None, model: str | None = None, **kw):
+        from .byteplus import ArkClient
+        from .config import load_yaml
+        super().__init__(**kw)
+        self.client = client or ArkClient()
+        self.model = model or load_yaml("configs/byteplus.yaml")["defaults"]["vision"]
+        self.name = f"byteplus:{self.model}"
+
+    def ask(self, image: Image.Image, question: str) -> str:
+        return self.client.ask(self.model, question, [image])
+
+    def complete(self, system: str, user: str) -> str:
+        return self.client.ask(self.model, f"{system}\n\n{user}")
+
+
+class QwenInspector(LocalScores):
+    """Qwen2.5-VL for the checklist, CLIP for prompt match, a ViT classifier for NSFW."""
+
+    def __init__(self, vlm_id: str = VLM_ID, clip_id: str = CLIP_ID, nsfw_id: str = NSFW_ID,
+                 four_bit: bool = True):
+        from transformers import AutoProcessor, BitsAndBytesConfig, Qwen2_5_VLForConditionalGeneration
+        super().__init__(clip_id, nsfw_id)
+        self.name = vlm_id + (" (4-bit)" if four_bit else "")
+        kwargs = {}
+        if four_bit:
+            kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)
+        self.vlm = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+            vlm_id, device_map="auto" if torch.cuda.is_available() else "cpu", dtype="auto", **kwargs).eval()
+        self.processor = AutoProcessor.from_pretrained(vlm_id)
+
+    def _chat(self, messages: list[dict], max_new_tokens: int = 400) -> str:
+        inputs = self.processor.apply_chat_template(
+            messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors="pt"
+        ).to(self.vlm.device)
+        with torch.inference_mode():
+            out = self.vlm.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
+        new = out[:, inputs["input_ids"].shape[1]:]
+        return self.processor.batch_decode(new, skip_special_tokens=True)[0]
+
+    def ask(self, image: Image.Image, question: str) -> str:
+        image = image.copy()
+        image.thumbnail((768, 768))  # fewer image tokens: faster, less VRAM
+        return self._chat([{"role": "user", "content": [
+            {"type": "image", "image": image}, {"type": "text", "text": question}]}])
+
+    def complete(self, system: str, user: str) -> str:
+        """Text-only call, used as the planner LLM."""
+        return self._chat([{"role": "system", "content": [{"type": "text", "text": system}]},
+                           {"role": "user", "content": [{"type": "text", "text": user}]}])
+
+
+@torch.inference_mode()
+def clip_image_embeddings(images: list[Image.Image], clip_id: str = CLIP_ID) -> torch.Tensor:
+    from transformers import CLIPImageProcessor, CLIPVisionModelWithProjection
+    model = CLIPVisionModelWithProjection.from_pretrained(clip_id).eval()
+    processor = CLIPImageProcessor.from_pretrained(clip_id)
+    embeds = [model(**processor(images=im.convert("RGB"), return_tensors="pt")).image_embeds for im in images]
+    return torch.nn.functional.normalize(torch.cat(embeds), dim=-1)

@@ -1,0 +1,88 @@
+# Brand-consistent AIGC pipeline
+
+The included configuration uses a sample (fictional) brand, Kumrel Kahve. Not yet used in production: see [Status](#status).
+
+A Turkish marketing brief goes in. On-brand product images come out, checked by a vision model, approved by a
+person, watermarked and signed. Every step is logged.
+
+**Türkçe özet:** Türkçe brief'ten marka kurallarına uygun ürün görseli ve kısa video üreten, çıktıyı görsel dil
+modeliyle (VLM) denetleyen, başarısızsa yeniden deneyen ve insan onayı olmadan hiçbir şeyi dışa aktarmayan bir
+üretim hattı.
+
+```mermaid
+flowchart LR
+  B[Turkish brief] --> K{Blocklist}
+  K -- blocked --> X[Stop]
+  K --> P[Spec and prompt]
+  P --> G[ComfyUI or diffusers<br/>SDXL + brand LoRA]
+  G --> Q{Checks<br/>Qwen2.5-VL, CLIP,<br/>NSFW, colour}
+  Q -- fail, under 3 tries --> P
+  Q -- fail, 3 tries used --> M[Manual review]
+  M -- one more try --> P
+  Q -- pass --> H{Person approves?}
+  H -- changes --> P
+  H -- yes --> E[Watermark + C2PA<br/>export]
+```
+
+## Status
+
+| Module | Code | Tested without a GPU | Run on a GPU |
+|---|---|---|---|
+| A. Image generation (diffusers, ComfyUI) | done | yes: tiny models; ComfyUI API mocked | **not yet** |
+| B. Brand LoRA | done | data preparation | **not yet**: needs photos |
+| C. Image to video | done | no | **not yet** |
+| D. VLM check | done | yes: scripted answers, tiny model | **not yet** |
+| E. Agent loop, approval, audit log | done | yes | **not yet** |
+| E. n8n workflow | done | links only; not imported into n8n yet | **not yet** |
+| F. Benchmark | done | yes: tiny model | **not yet** |
+| G. Watermark, C2PA | done | yes | not needed |
+| H. Dockerfile | done | not built yet | **not yet** |
+| BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | not needed; **no live call yet** |
+
+## Run it on ByteDance models
+
+The generator and the checker can be swapped for BytePlus ModelArk: Seedream for images, Seedance for video, Seed
+for checking. Approval, audit log and content credentials stay the same. See [docs/BYTEPLUS.md](docs/BYTEPLUS.md).
+
+## Try it without a GPU
+
+Needs Python 3.11 or newer.
+
+```bash
+pip install -e ".[api,governance,dev]"
+pytest
+python scripts/run_brief.py "Sonbahar için sıcak bir kahvaltı masasında fincan" --by "Your Name" --mock
+```
+
+The mock run draws a placeholder and uses scripted checks. It shows the control flow, not image quality.
+
+## Run it for real
+
+In Google Colab with a GPU, in this order: `01_generate`, `02_lora_train`, `04_vlm_qa`, `05_benchmark`,
+`03_img2vid`, all in [notebooks/](notebooks/).
+
+**n8n:** start the API with `uvicorn aigc.api:app`, import [n8n/aigc_pipeline.json](n8n/aigc_pipeline.json), then
+POST `{"brief": "...", "requested_by": "..."}` to the webhook. n8n calls the pipeline API, and the pipeline
+calls ComfyUI, so the rules hold whichever one drives.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| [src/aigc/](src/aigc/) | The pipeline. Start at `orchestrator.py` |
+| [configs/](configs/) | Brand rules, state machine, prices |
+| [workflows/](workflows/), [n8n/](n8n/) | ComfyUI and n8n files |
+| [docs/REPORT.md](docs/REPORT.md) | Need, success criteria, results |
+| [docs/BENCHMARK.md](docs/BENCHMARK.md) | Speed, memory, cost |
+| [docs/GOVERNANCE.md](docs/GOVERNANCE.md) | Licences, watermark, C2PA, audit log |
+| [docs/BYTEPLUS.md](docs/BYTEPLUS.md) | ByteDance model integration |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Deployment, build or buy |
+
+## Measurement policy
+
+- Every number comes from a run, with GPU, date and seed. A test fails if `BENCHMARK.md` differs from the raw CSV.
+- No cost is shown without a dated price source.
+- Out-of-memory failures are reported, not hidden.
+- Nothing untested is described as tested.
+
+Code: MIT. Model weights have their own licences: see [docs/GOVERNANCE.md](docs/GOVERNANCE.md).

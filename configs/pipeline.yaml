@@ -1,0 +1,22 @@
+pipeline:
+  max_attempts: 3
+  initial: RECEIVED
+  terminal: [BLOCKED, EXPORTED, REJECTED, FAILED]
+  # transitions[state][event] -> next state. Anything absent is illegal and raises.
+  transitions:
+    RECEIVED:          {specify: SPECIFIED, block: BLOCKED, error: FAILED}
+    SPECIFIED:         {generate: GENERATED, error: FAILED}
+    GENERATED:         {qa_pass: AWAITING_APPROVAL, qa_fail: QA_FAILED}
+    QA_FAILED:         {revise: SPECIFIED, exhaust: MANUAL_REVIEW}
+    # Retries used up: a person may ask for one more try or stop.
+    # There is no "approve" here: an image that failed QA cannot be approved.
+    MANUAL_REVIEW:     {request_changes: QA_FAILED, reject: REJECTED}
+    AWAITING_APPROVAL: {approve: APPROVED, request_changes: QA_FAILED, reject: REJECTED}
+    APPROVED:          {export: EXPORTED, error: FAILED}
+generation:
+  steps: 30
+  cfg: 6.5
+  sampler: dpmpp_2m
+  scheduler: karras
+  seed: 20261211
+  lora_scale: 0.8

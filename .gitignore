@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
+# secrets and signing keys
+.env
+certs/
+*.pem
+*.key
+# generated
+runs/
+outputs/*
+!outputs/samples/
+data/raw/*
+!data/raw/.gitkeep
+data/lora/*
+!data/lora/.gitkeep
+*.safetensors
+*.ckpt
