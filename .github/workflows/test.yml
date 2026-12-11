@@ -1,15 +1,122 @@
 name: test
-on: [push, pull_request]
+on:
+  push: {branches: [main]}
+  pull_request:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+        with: {python-version: "3.11"}
+      - run: pip install ruff==0.17.7 && ruff check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {python-version: ["3.11", "3.13"]}
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python-version }}"}
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[api,governance,dev]"
+      - run: pip install -e ".[api,queue,governance,dev]"
       - run: pytest -q
+      - name: The queue again, on a real Redis
+        run: pytest -q tests/test_service.py
+        env: {TEST_REDIS_URL: "redis://localhost:6379/0"}
+
+  compose:
+    # API + Redis + three mock workers in Docker; one worker is killed in the middle of a job
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install httpx
+      - name: Make throw-away secrets
+        run: |
+          submit=$(openssl rand -hex 24); approve=$(openssl rand -hex 24)
+          echo "REDIS_PASSWORD=$(openssl rand -hex 24)" > .env
+          echo "AIGC_API_KEYS=bot:submit:$submit,tester:approve:$approve" >> .env
+          echo "AIGC_MOCK_DELAY_S=4" >> .env
+          echo "AIGC_LEASE_S=10" >> .env
+          echo "SUBMIT_KEY=$submit" >> "$GITHUB_ENV"; echo "APPROVE_KEY=$approve" >> "$GITHUB_ENV"
+      - run: docker compose config -q && docker compose -f compose.yaml -f compose.gpu.yaml config -q
+      - run: docker compose build
+      - run: docker compose up -d --wait --scale worker=3
+      - name: Nine jobs, one killed worker
+        run: |
+          python scripts/service_test.py --jobs 9 --export --backend mock & test=$!
+          sleep 6
+          docker kill "$(docker compose ps -q worker | head -1)"
+          wait $test
+          docker compose logs worker | grep '"delivery": 2' | head -3
+      - run: docker compose logs --tail 50
+        if: failure()
+
+  kubernetes:
+    # A real (small) cluster with KEDA: workers must go 0 -> several -> 0
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install httpx
+      - name: Render the GKE version
+        run: kubectl kustomize deploy/k8s/gke > /dev/null
+      - uses: helm/kind-action@v1
+        with: {cluster_name: ci}
+      - run: |
+          docker build -f docker/Dockerfile --target api -t aigc-api:ci .
+          kind load docker-image aigc-api:ci --name ci
+      - run: |
+          kubectl apply --server-side -f https://github.com/kedacore/keda/releases/download/v2.18.3/keda-2.18.3.yaml
+          kubectl -n keda wait deploy --all --for=condition=Available --timeout=240s
+      - name: Deploy
+        run: |
+          submit=$(openssl rand -hex 24)
+          kubectl create namespace aigc
+          kubectl -n aigc create secret generic aigc --from-literal=REDIS_PASSWORD="$(openssl rand -hex 24)" \
+            --from-literal=AIGC_API_KEYS="bot:submit:$submit"
+          kubectl apply -k deploy/k8s/ci
+          kubectl -n aigc wait deploy/redis deploy/api --for=condition=Available --timeout=240s
+          echo "SUBMIT_KEY=$submit" >> "$GITHUB_ENV"
+      - name: Scale up, finish, scale to zero
+        run: |
+          replicas() { kubectl -n aigc get deploy worker -o jsonpath='{.spec.replicas}'; }
+          for _ in $(seq 30); do [ "$(replicas)" = 0 ] && break; sleep 3; done
+          [ "$(replicas)" = 0 ] || { echo "workers should start at 0, not $(replicas)"; exit 1; }
+          kubectl -n aigc port-forward svc/api 8000 >/dev/null & sleep 4
+          python scripts/service_test.py --jobs 12 --backend mock & test=$!
+          most=0
+          while kill -0 $test 2>/dev/null; do n=$(replicas); [ "$n" -gt "$most" ] && most=$n; sleep 2; done
+          wait $test
+          echo "most workers: $most"
+          [ "$most" = 3 ] || exit 1
+          for _ in $(seq 60); do [ "$(replicas)" = 0 ] && break; sleep 3; done
+          [ "$(replicas)" = 0 ] || { echo "did not scale back to 0"; exit 1; }
+          echo "back to 0 workers"
+      - run: kubectl -n aigc get all,scaledobject; kubectl -n aigc describe pods | tail -60; kubectl -n keda logs deploy/keda-operator --tail 30
+        if: failure()
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: deploy/terraform}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check
+      - run: terraform init -backend=false
+      - run: terraform validate

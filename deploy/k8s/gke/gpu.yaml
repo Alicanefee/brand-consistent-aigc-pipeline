@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: worker}
+spec:
+  template:
+    spec:
+      nodeSelector: {cloud.google.com/gke-accelerator: nvidia-l4}
+      containers:
+        - name: worker
+          env:
+            - {name: AIGC_BACKEND, value: diffusers}
+            - {name: AIGC_LEASE_S, value: "180"}
+            - {name: HF_HOME, value: /models}
+          resources:
+            requests: {cpu: "4", memory: 24Gi, nvidia.com/gpu: "1", ephemeral-storage: 10Gi}
+            limits: {cpu: "4", memory: 24Gi, nvidia.com/gpu: "1", ephemeral-storage: 10Gi}
+          volumeMounts: [{name: models, mountPath: /models}]
+      volumes:
+        - {name: models, persistentVolumeClaim: {claimName: models}}

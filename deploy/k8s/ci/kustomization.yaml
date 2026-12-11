@@ -1,0 +1,18 @@
+# For a throw-away kind cluster: mock workers, one node, quick scale-down.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../base]
+images:
+  - {name: aigc-api, newTag: ci}
+  - {name: aigc-worker, newName: aigc-api, newTag: ci}
+patches:
+  - target: {kind: PersistentVolumeClaim, name: data}
+    patch: |
+      - {op: replace, path: /spec/accessModes, value: [ReadWriteOnce]}
+  - target: {kind: ScaledObject, name: worker}
+    patch: |
+      - {op: replace, path: /spec/pollingInterval, value: 5}
+      - {op: replace, path: /spec/cooldownPeriod, value: 20}
+  - target: {kind: Deployment, name: worker}
+    patch: |
+      - {op: add, path: /spec/template/spec/containers/0/env/-, value: {name: AIGC_MOCK_DELAY_S, value: "8"}}

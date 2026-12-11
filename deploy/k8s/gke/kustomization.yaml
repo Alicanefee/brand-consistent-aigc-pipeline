@@ -1,0 +1,16 @@
+# GKE Autopilot with NVIDIA L4 GPUs. Put your project and region in the two image names.
+# STATUS: rendered and checked in CI; never applied to a real cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: aigc
+resources: [../base, models.yaml]
+images:
+  - {name: aigc-api, newName: REGION-docker.pkg.dev/PROJECT/aigc/api, newTag: v1}
+  - {name: aigc-worker, newName: REGION-docker.pkg.dev/PROJECT/aigc/gpu, newTag: v1}
+patches:
+  - target: {kind: PersistentVolumeClaim, name: data}
+    patch: |
+      - {op: add, path: /spec/storageClassName, value: standard-rwx}
+      - {op: replace, path: /spec/resources/requests/storage, value: 1Ti}
+  - target: {kind: Deployment, name: worker}
+    path: gpu.yaml

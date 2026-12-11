@@ -1,0 +1,14 @@
+# Model files, downloaded once and shared: a new worker does not download them again.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: models}
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: standard-rwx
+  resources: {requests: {storage: 1Ti}}
+---
+# A hard stop on cost, whatever the autoscaler asks for.
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: gpus}
+spec: {hard: {requests.nvidia.com/gpu: "3"}}
