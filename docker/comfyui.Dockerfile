@@ -1,5 +1,5 @@
 # ComfyUI as an API on an NVIDIA GPU server.
-# STATUS: written, not yet built or run. See docs/DEPLOY.md.
+# STATUS: written, not yet built or run. Optional: the worker in docker/Dockerfile does not need it.
 FROM pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
 ARG COMFY_REF=v0.48.0
 

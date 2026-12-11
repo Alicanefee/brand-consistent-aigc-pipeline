@@ -25,3 +25,4 @@ results/**/images/
 .terraform/
 *.tfstate*
 *.tfvars
+.env

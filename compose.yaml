@@ -1,0 +1,68 @@
+# API + Redis + workers on one machine.
+#
+#   cp .env.example .env        (then put your own secrets in it)
+#   docker compose up --build --scale worker=3                    # mock: no GPU
+#   docker compose -f compose.yaml -f compose.gpu.yaml up --build   # real models, two GPUs
+services:
+  redis:
+    image: redis:7-alpine
+    command: sh -c 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"'
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set it in .env}
+    volumes: [redis:/data]
+    networks: [inside]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: {context: ., dockerfile: docker/Dockerfile, target: api}
+    image: aigc-api
+    environment:
+      AIGC_BACKEND: none
+      AIGC_REQUIRE_KEYS: "1"
+      AIGC_API_KEYS: ${AIGC_API_KEYS:?set it in .env}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [data:/data]
+    networks: [inside, outside]
+    depends_on:
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 5s
+      retries: 12
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  worker:
+    image: aigc-api
+    command: python -m aigc.worker
+    environment:
+      AIGC_BACKEND: mock
+      AIGC_MOCK_DELAY_S: ${AIGC_MOCK_DELAY_S:-1}
+      AIGC_LEASE_S: ${AIGC_LEASE_S:-120}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    volumes: [data:/data]
+    networks: [inside, outside]
+    depends_on:
+      api: {condition: service_healthy}
+    stop_grace_period: 10m   # time to finish the current picture
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+networks:
+  inside: {internal: true}   # Redis can be reached only from here
+  outside: {}
+
+volumes:
+  redis: {}
+  data: {}

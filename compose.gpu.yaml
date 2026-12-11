@@ -1,0 +1,30 @@
+# One worker per GPU. For more GPUs, copy worker-gpu1 and change the number.
+# STATUS: not yet run. The mock stack in compose.yaml is run in CI.
+x-gpu-worker: &gpu-worker
+  build: {context: ., dockerfile: docker/Dockerfile, target: gpu}
+  image: aigc-gpu
+  command: python -m aigc.worker
+  environment:
+    AIGC_BACKEND: diffusers
+    AIGC_LORA: ${AIGC_LORA:-}
+    AIGC_LEASE_S: "180"
+    REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+  volumes: ["data:/data", "models:/models", "./data/reference:/app/data/reference:ro"]
+  networks: [inside, outside]
+  depends_on:
+    api: {condition: service_healthy}
+  stop_grace_period: 10m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  worker: !override
+    <<: *gpu-worker
+    deploy: {resources: {reservations: {devices: [{driver: nvidia, device_ids: ["0"], capabilities: [gpu]}]}}}
+  worker-gpu1:
+    <<: *gpu-worker
+    deploy: {resources: {reservations: {devices: [{driver: nvidia, device_ids: ["1"], capabilities: [gpu]}]}}}
+
+volumes:
+  models: {}
