@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-11",
+  "gpu": "Tesla T4",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "baseline": "SDXL 30 steps",
+  "settings": {
+    "SDXL 30 steps": {
+      "images": 12,
+      "s_per_image_median": 26.61,
+      "accepted_by_check": 12,
+      "clip_score_mean": 0.2899,
+      "clip_score_better_than_baseline": 0,
+      "similarity_to_baseline_mean": 1.0
+    },
+    "SDXL 8 steps": {
+      "images": 12,
+      "s_per_image_median": 8.01,
+      "accepted_by_check": 12,
+      "clip_score_mean": 0.2974,
+      "clip_score_better_than_baseline": 8,
+      "similarity_to_baseline_mean": 0.9292
+    },
+    "SDXL + LCM 8 steps": {
+      "images": 12,
+      "s_per_image_median": 10.05,
+      "accepted_by_check": 12,
+      "clip_score_mean": 0.2934,
+      "clip_score_better_than_baseline": 6,
+      "similarity_to_baseline_mean": 0.9038
+    },
+    "SDXL + LCM 4 steps": {
+      "images": 12,
+      "s_per_image_median": 5.72,
+      "accepted_by_check": 12,
+      "clip_score_mean": 0.2883,
+      "clip_score_better_than_baseline": 5,
+      "similarity_to_baseline_mean": 0.8878
+    }
+  }
+}

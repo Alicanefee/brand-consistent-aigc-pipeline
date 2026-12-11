@@ -28,7 +28,8 @@ RUN pip install --no-cache-dir torch && pip install --no-cache-dir -e ".[api,que
 COPY configs ./configs
 COPY workflows ./workflows
 # mount as volumes: model files are gigabytes, reference pictures belong to the brand
-ENV HF_HOME=/models
+# MALLOC_...: SDXL moves between GPU and main memory; without it, freed memory is not given back
+ENV HF_HOME=/models MALLOC_MMAP_THRESHOLD_=65536
 RUN mkdir -p /models /app/data/reference && chown -R app /models /app/data
 USER app
 WORKDIR /data

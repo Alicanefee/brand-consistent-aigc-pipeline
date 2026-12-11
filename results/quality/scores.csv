@@ -1,0 +1,49 @@
+setting,scene,seed,seconds,clip_score,brand_score,palette_coverage,decision,reasons,similarity_to_baseline
+SDXL 30 steps,on a rustic breakfast table,1,23.67,0.2828,1.0,0.9447,accept,,1.0
+SDXL 30 steps,on a rustic breakfast table,2,24.21,0.2576,1.0,0.9495,accept,,1.0
+SDXL 30 steps,on a rustic breakfast table,3,24.72,0.256,1.0,0.9349,accept,,1.0
+SDXL 30 steps,on a tidy office desk,1,25.4,0.2706,1.0,0.9034,accept,,1.0
+SDXL 30 steps,on a tidy office desk,2,25.75,0.3081,1.0,0.8529,accept,,1.0
+SDXL 30 steps,on a tidy office desk,3,26.39,0.2602,1.0,0.8822,accept,,1.0
+SDXL 30 steps,by a window on a rainy day,1,26.84,0.3524,1.0,0.9157,accept,,1.0
+SDXL 30 steps,by a window on a rainy day,2,26.94,0.2973,1.0,0.8511,accept,,1.0
+SDXL 30 steps,by a window on a rainy day,3,26.83,0.305,1.0,0.7676,accept,,1.0
+SDXL 30 steps,on a stone kitchen counter,1,26.83,0.2643,1.0,0.819,accept,,1.0
+SDXL 30 steps,on a stone kitchen counter,2,26.85,0.3036,1.0,0.8135,accept,,1.0
+SDXL 30 steps,on a stone kitchen counter,3,26.86,0.3206,1.0,0.8738,accept,,1.0
+SDXL 8 steps,on a rustic breakfast table,1,8.11,0.2871,1.0,0.9595,accept,,0.9511
+SDXL 8 steps,on a rustic breakfast table,2,7.97,0.2801,1.0,0.9067,accept,,0.9743
+SDXL 8 steps,on a rustic breakfast table,3,7.97,0.2997,1.0,0.8793,accept,,0.9243
+SDXL 8 steps,on a tidy office desk,1,8.08,0.2883,1.0,0.8853,accept,,0.9799
+SDXL 8 steps,on a tidy office desk,2,8.0,0.2852,1.0,0.9271,accept,,0.894
+SDXL 8 steps,on a tidy office desk,3,8.05,0.2686,1.0,0.8284,accept,,0.9734
+SDXL 8 steps,by a window on a rainy day,1,8.01,0.3229,1.0,0.8785,accept,,0.909
+SDXL 8 steps,by a window on a rainy day,2,8.01,0.3042,1.0,0.7361,accept,,0.9678
+SDXL 8 steps,by a window on a rainy day,3,8.02,0.3089,1.0,0.8015,accept,,0.9811
+SDXL 8 steps,on a stone kitchen counter,1,7.99,0.3158,1.0,0.8035,accept,,0.8182
+SDXL 8 steps,on a stone kitchen counter,2,8.01,0.29,1.0,0.8663,accept,,0.8602
+SDXL 8 steps,on a stone kitchen counter,3,8.14,0.3174,1.0,0.8417,accept,,0.9173
+SDXL + LCM 8 steps,on a rustic breakfast table,1,10.19,0.2822,1.0,0.8975,accept,,0.9364
+SDXL + LCM 8 steps,on a rustic breakfast table,2,10.2,0.2745,1.0,0.8842,accept,,0.9566
+SDXL + LCM 8 steps,on a rustic breakfast table,3,9.98,0.2754,1.0,0.9137,accept,,0.8723
+SDXL + LCM 8 steps,on a tidy office desk,1,9.91,0.2655,1.0,0.9078,accept,,0.9346
+SDXL + LCM 8 steps,on a tidy office desk,2,9.89,0.2867,1.0,0.8196,accept,,0.8734
+SDXL + LCM 8 steps,on a tidy office desk,3,10.06,0.2919,1.0,0.8969,accept,,0.9365
+SDXL + LCM 8 steps,by a window on a rainy day,1,10.07,0.3139,1.0,0.7786,accept,,0.8737
+SDXL + LCM 8 steps,by a window on a rainy day,2,10.05,0.3097,1.0,0.6954,accept,,0.9654
+SDXL + LCM 8 steps,by a window on a rainy day,3,10.04,0.314,1.0,0.6926,accept,,0.9427
+SDXL + LCM 8 steps,on a stone kitchen counter,1,10.04,0.3074,1.0,0.8802,accept,,0.8077
+SDXL + LCM 8 steps,on a stone kitchen counter,2,10.13,0.3009,1.0,0.8912,accept,,0.8641
+SDXL + LCM 8 steps,on a stone kitchen counter,3,10.11,0.2989,1.0,0.8556,accept,,0.8827
+SDXL + LCM 4 steps,on a rustic breakfast table,1,5.6,0.2665,1.0,0.8823,accept,,0.9532
+SDXL + LCM 4 steps,on a rustic breakfast table,2,5.61,0.2432,1.0,0.9007,accept,,0.8695
+SDXL + LCM 4 steps,on a rustic breakfast table,3,5.6,0.259,1.0,0.8949,accept,,0.9259
+SDXL + LCM 4 steps,on a tidy office desk,1,5.59,0.2694,1.0,0.911,accept,,0.9321
+SDXL + LCM 4 steps,on a tidy office desk,2,5.94,0.28,1.0,0.9276,accept,,0.8525
+SDXL + LCM 4 steps,on a tidy office desk,3,5.63,0.2852,1.0,0.8913,accept,,0.9329
+SDXL + LCM 4 steps,by a window on a rainy day,1,5.73,0.3205,1.0,0.7849,accept,,0.8955
+SDXL + LCM 4 steps,by a window on a rainy day,2,5.75,0.3241,1.0,0.6432,accept,,0.9294
+SDXL + LCM 4 steps,by a window on a rainy day,3,5.71,0.3123,1.0,0.6855,accept,,0.9404
+SDXL + LCM 4 steps,on a stone kitchen counter,1,5.74,0.3062,1.0,0.8671,accept,,0.7995
+SDXL + LCM 4 steps,on a stone kitchen counter,2,5.75,0.2972,1.0,0.8699,accept,,0.7551
+SDXL + LCM 4 steps,on a stone kitchen counter,3,5.76,0.2955,1.0,0.8434,accept,,0.8673
