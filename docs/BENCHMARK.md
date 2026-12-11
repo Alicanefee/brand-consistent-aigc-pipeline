@@ -31,6 +31,10 @@ Measured 2026-12-11; seed 20261211; 3 runs per case; torch 2.14.1+cu130, diffuse
 | SDXL + LCM, 4 steps | 1024 | 4 | 1 | bfloat16 | 2.79 | 2.782-2.796 | 12.3 | 4.02x | no price set |
 | SDXL + LCM, 8 steps | 1024 | 8 | 1 | bfloat16 | 4.83 | 4.809-4.855 | 12.3 | 2.32x | no price set |
 | SDXL + LCM, 4 steps, batch 4 | 1024 | 4 | 4 | bfloat16 | 3.10 | 3.101-3.135 | 19.46 | 3.62x | no price set |
+| FLUX.1-schnell, 4 steps | 1024 | 4 | 1 | bfloat16 | **out of GPU memory** | | | | |
+| FLUX.1-schnell, 4 steps, 768px | 768 | 4 | 1 | bfloat16 | **out of GPU memory** | | | | |
+| FLUX.1-schnell 4-bit, 4 steps | 1024 | 4 | 1 | nf4 | 7.78 | 7.734-7.826 | 16.51 | 1.44x | no price set |
+| FLUX.1-schnell 4-bit, 4 steps, 768px | 768 | 4 | 1 | nf4 | 4.45 | 4.425-4.461 | - | 2.52x | no price set |
 
 Measured 2026-12-11; seed 20261211; 3 runs per case; torch 2.14.1+cu130, diffusers 0.43.0.
 

@@ -37,7 +37,7 @@ All measured on 2026-12-11 on Colab: speed on a Tesla T4 and an L4, everything e
 | Area | Where | Status |
 |---|---|---|
 | LoRA off/on | `results/lora/` | measured |
-| Speed and VRAM | [BENCHMARK.md](BENCHMARK.md) | measured on T4 and L4; FLUX and A100 not run |
+| Speed and VRAM | [BENCHMARK.md](BENCHMARK.md) | measured on T4 and L4; A100 not run |
 | Brief to approval | below | run on 3 briefs, stopped at human approval |
 | Gate against a person | `scripts/qa_agreement.py` | not measured |
 | Watermark survival | [GOVERNANCE.md](GOVERNANCE.md#6-invisible-watermark) | measured |
@@ -73,6 +73,7 @@ the person approving does. Next step: compare with reference images inside the c
 |---|---|
 | Same seed twice (diffusers) | identical image |
 | 4 images at once | out of memory; fits with VAE slicing (12.8 GB), at 31.4 s/image (one run), so no faster |
+| FLUX.1-schnell on an L4 | out of memory at full size; 7.8 s/image in 4-bit, 16.5 GB (`scripts/flux_4bit.py`). Quality against SDXL not compared |
 | ComfyUI, base and LoRA workflows | both work: 68.7 s and 50.0 s, including model loading |
 | Video, SVD XT, 25 frames | 455 s for 3.6 s of video, 13.3 GB |
 

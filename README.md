@@ -28,7 +28,7 @@ flowchart LR
 
 | Module | Code | Tested without a GPU | Run on a GPU |
 |---|---|---|---|
-| A. Image generation (diffusers, ComfyUI) | done | yes: tiny models; ComfyUI API mocked | yes: SDXL, LCM, ComfyUI. FLUX **not yet** |
+| A. Image generation (diffusers, ComfyUI) | done | yes: tiny models; ComfyUI API mocked | yes: SDXL, LCM, ComfyUI; FLUX in 4-bit |
 | B. Brand LoRA | done | data preparation | yes, on 3D renders; real photos **not yet** |
 | C. Image to video | done | no | yes |
 | D. VLM check | done | yes: scripted answers, tiny model | yes; agreement with a person **not yet** |
@@ -46,6 +46,8 @@ flowchart LR
 | SDXL, 30 steps | 28.6 | 11.2 |
 | SDXL + LCM, 4 steps (quality not compared) | 6.5 | 2.8 |
 | SDXL, 4 images at once | out of memory | 12.5 |
+| FLUX.1-schnell, 4 steps | not run | out of memory |
+| FLUX.1-schnell in 4-bit, 4 steps | not run | 7.8 |
 
 - **Brand LoRA:** closer to the product in 12 of 12 pairs (the product images are 3D renders).
 - **Known weakness:** the automatic check does not notice a cup that is not the brand's.

@@ -17,3 +17,7 @@ date,gpu,gpu_gb,label,kind,dtype,attention,compiled,offload,size,steps,batch,see
 2026-12-11,NVIDIA L4,23.7,"SDXL + LCM, 4 steps",sdxl-lcm,bfloat16,sdpa,False,False,1024,4,1,20261211,3,2.795,2.782,2.796,12.3,16.5,3.31,ok,2.14.1+cu130,0.43.0
 2026-12-11,NVIDIA L4,23.7,"SDXL + LCM, 8 steps",sdxl-lcm,bfloat16,sdpa,False,False,1024,8,1,20261211,3,4.835,4.809,4.855,12.3,12.3,5.28,ok,2.14.1+cu130,0.43.0
 2026-12-11,NVIDIA L4,23.7,"SDXL + LCM, 4 steps, batch 4",sdxl-lcm,bfloat16,sdpa,False,False,1024,4,4,20261211,3,3.105,3.101,3.135,19.46,12.3,12.97,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,"FLUX.1-schnell, 4 steps",flux-schnell,bfloat16,sdpa,False,True,1024,4,1,20261211,3,,,,,100.9,,out of GPU memory,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,"FLUX.1-schnell, 4 steps, 768px",flux-schnell,bfloat16,sdpa,False,True,768,4,1,20261211,3,,,,,12.2,,out of GPU memory,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,"FLUX.1-schnell 4-bit, 4 steps",flux-schnell,nf4,sdpa,False,False,1024,4,1,20261211,3,7.783,7.734,7.826,16.51,70.4,9.96,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,"FLUX.1-schnell 4-bit, 4 steps, 768px",flux-schnell,nf4,sdpa,False,False,768,4,1,20261211,3,4.446,4.425,4.461,,70.4,,ok,2.14.1+cu130,0.43.0
