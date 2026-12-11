@@ -43,6 +43,6 @@ Measured 2026-12-11; seed 20261211; 3 runs per case; torch 2.14.1+cu130, diffuse
 - Each case runs in its own process. The first call is a warm-up, reported separately and left out of the median.
 - Time covers the whole pipeline call (text encoding, denoising, VAE decode), divided by batch size.
 - Peak VRAM is `torch.cuda.max_memory_reserved()`. `nvidia-smi` shows a little more.
-- Speed only: a faster case can look worse, so compare its saved images too.
+- Speed only. Quality of the fast settings is in [REPORT.md](REPORT.md#speed-against-quality).
 - Cost = seconds per image x hourly price, for a GPU that is busy all the time. Idle time, model
   loading and rejected images are not included, so the real cost per *approved* image is higher.

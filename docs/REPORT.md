@@ -65,7 +65,36 @@ Read this with care:
 
 It accepted all 12 images made *without* the LoRA, where the cup is not the brand's cup. It asks whether there is
 a good-looking cup, not whether it is *this* cup. **The automatic check does not guarantee brand consistency**;
-the person approving does. Next step: compare with reference images inside the check.
+the person approving does.
+
+Since then the check can compare a picture with reference photos (`data/reference/`). The threshold of 0.74 is
+provisional: it lies between the two groups above (0.57 to 0.70 without the LoRA, 0.78 to 0.88 with it), so it was chosen on the data it
+would be judged by. It has not been tested on new pictures.
+
+### Speed against quality
+
+Same 4 scenes and 3 seeds for each setting, on a T4. Raw scores: `results/quality/scores.csv`.
+
+| Setting | s/image | CLIP prompt match | Pixels in brand colours | Similarity to 30 steps | Accepted |
+|---|---|---|---|---|---|
+| SDXL, 30 steps | 26.6 | 0.290 | 88% | 1.00 | 12 of 12 |
+| SDXL, 8 steps | 8.0 | 0.297 | 86% | 0.93 | 12 of 12 |
+| SDXL + LCM, 8 steps | 10.1 | 0.293 | 84% | 0.90 | 12 of 12 |
+| SDXL + LCM, 4 steps | 5.7 | 0.288 | 84% | 0.89 | 12 of 12 |
+
+**LCM at 4 steps is 4.7 times faster with no clear loss in these scores.** The scores are coarse: every picture was
+accepted. Looking at the pictures shows more: in one rainy-window scene, LCM left out the rain. No person has
+rated them. FLUX was not part of this run.
+
+### Queue with real models
+
+One T4, Redis, the API, and a worker killed (`kill -9`) in the middle of the first of 3 jobs
+(`scripts/gpu_service_test.sh`). A second worker finished all 3 in 299 s, including its own start-up. Nothing was lost and
+no step ran twice. A job takes about 55 s once the models are loaded.
+
+In the first attempt the second worker ran out of **main** memory (10.7 GiB in use on a 12.7 GB machine), because SDXL moves
+between the GPU and main memory. Returning freed memory to the system brought the peak to 9.3 GiB (one run). Plan for
+at least 16 GB of main memory per worker.
 
 ### Other runs
 
@@ -91,8 +120,9 @@ Found while building.
 ## 6. Limits
 
 One product, one brand, one person's labels. The scores are similarity measures, not proof that customers
-prefer the images. Speed was measured on two GPUs; everything else ran once, on one. Nothing has run under real load.
+prefer the images. Speed was measured on two GPUs; everything else ran once, on one. The queue has run with 3 real jobs on one GPU; not under real load.
 
 ## 7. Next steps
 
-A brand check against reference images, a person's labels for row 3, and real product photos. Then: a hosted API as a second generator, approver login, object storage.
+A person's labels for row 3, real product photos, and the reference check tested on new pictures. Then: several
+real GPUs, a deployment on Google Cloud, personal login, object storage.

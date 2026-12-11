@@ -1,5 +1,7 @@
 # Brand-consistent AIGC pipeline
 
+[![test](https://github.com/Alicanefee/brand-consistent-aigc-pipeline/actions/workflows/test.yml/badge.svg)](https://github.com/Alicanefee/brand-consistent-aigc-pipeline/actions/workflows/test.yml)
+
 The included configuration uses a sample (fictional) brand, Kumrel Kahve. Not yet used in production: see [Status](#status).
 
 A Turkish marketing brief goes in. On-brand product images come out, checked by a vision model, approved by a
@@ -36,7 +38,9 @@ flowchart LR
 | E. n8n workflow | done | links only; not imported into n8n yet | **not yet** |
 | F. Benchmark | done | yes: tiny model | yes: T4 and L4. A100 **not yet** |
 | G. Watermark, C2PA | done | yes | not needed |
-| H. Dockerfile | done | not built yet | **not yet** |
+| H. Queue, workers, API keys, JSON logs | done | yes: real Redis in CI | yes: one T4, 3 jobs, one worker killed |
+| I. Docker Compose, Kubernetes autoscaling | done | yes: run in CI with mock models | **not yet** |
+| J. Google Cloud (Terraform) | done | validated only, never applied | **not yet** |
 | BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | not needed; **no live call yet** |
 
 ## Measured
@@ -44,13 +48,17 @@ flowchart LR
 | Seconds per image, 1024 px | Tesla T4 | NVIDIA L4 |
 |---|---|---|
 | SDXL, 30 steps | 28.6 | 11.2 |
-| SDXL + LCM, 4 steps (quality not compared) | 6.5 | 2.8 |
+| SDXL + LCM, 4 steps | 6.5 | 2.8 |
 | SDXL, 4 images at once | out of memory | 12.5 |
 | FLUX.1-schnell, 4 steps | not run | out of memory |
 | FLUX.1-schnell in 4-bit, 4 steps | not run | 7.8 |
 
+- **Fast settings:** 4-step LCM scored about the same as 30-step SDXL on prompt match (12 images each). The test is
+  too coarse to show small losses.
+- **Queue:** 3 jobs with real models on a T4; a worker killed in the middle of a job lost nothing.
 - **Brand LoRA:** closer to the product in 12 of 12 pairs (the product images are 3D renders).
-- **Known weakness:** the automatic check does not notice a cup that is not the brand's.
+- **Known weakness:** the automatic check did not notice a cup that is not the brand's. A comparison with reference
+  photos is now built in, but its threshold is provisional and it is off until photos are added.
 
 Details: [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/REPORT.md](docs/REPORT.md).
 
@@ -91,7 +99,8 @@ calls ComfyUI, so the rules hold whichever one drives.
 | [docs/BENCHMARK.md](docs/BENCHMARK.md) | Speed, memory, cost |
 | [docs/GOVERNANCE.md](docs/GOVERNANCE.md) | Licences, watermark, C2PA, audit log |
 | [docs/BYTEPLUS.md](docs/BYTEPLUS.md) | ByteDance model integration |
-| [docs/DEPLOY.md](docs/DEPLOY.md) | Deployment, build or buy |
+| [deploy/](deploy/), [compose.yaml](compose.yaml) | Docker, Kubernetes, Terraform |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Queue, deployment, build or buy |
 
 ## Measurement policy
 

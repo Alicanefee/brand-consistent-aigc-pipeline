@@ -1,25 +1,75 @@
-# Deployment notes
+# Deployment
 
-> **Status: desk research.** The Dockerfile has not been built, nothing here has run in a cloud, and no
-> BytePlus API call has been made. This page is replaced by results as they come in.
+| Part | State |
+|---|---|
+| API + Redis + three workers in Docker Compose | Run in CI on every push, with mock models; one worker is killed in the middle of a job |
+| Kubernetes with autoscaling | Run in CI on a throw-away cluster with mock models: 0 -> 3 -> 0 workers |
+| Google Cloud (Terraform, GKE with L4 GPUs) | Validated and rendered in CI. **Never applied**: it costs money |
+| One real GPU (T4) | 3 jobs; one worker killed in the middle of a job; nothing lost. See [REPORT.md](REPORT.md#queue-with-real-models) |
+| Several GPUs at once | **Not run** |
+| BytePlus | No live API call yet |
 
-## Running ComfyUI as an API
+## How it works
 
-```bash
-docker build -t comfy-api .
-docker run --gpus all -p 127.0.0.1:8188:8188 -v /models:/app/models comfy-api
+```mermaid
+flowchart LR
+  U[Client or n8n] -- API key --> A[API<br/>no GPU]
+  A -- job --> R[(Redis stream)]
+  R --> W1[Worker<br/>GPU 1]
+  R --> W2[Worker<br/>GPU 2]
+  A <--> D[(Shared disk<br/>runs and audit logs)]
+  W1 --> D
+  W2 --> D
 ```
 
-Model files stay outside the image: they are many gigabytes and change on their own schedule.
+- **A job is delivered at least once.** A worker holds a lease and renews it. If it dies, the lease runs out and
+  another worker takes the job.
+- **Running it twice is safe.** The state of a run is rebuilt from its audit log, so the second worker goes on from
+  the last finished step. A worker that lost its lease is refused before it can write.
+- **A job that keeps failing** goes to a dead list after three deliveries. `GET /queue` shows how many there are.
+- **One worker per GPU**, with at least 16 GB of main memory. A worker that is told to stop finishes its picture first.
+
+## On one machine
+
+```bash
+cp .env.example .env      # fill in your own secrets
+docker compose up --build --scale worker=3                       # no GPU, mock models
+docker compose -f compose.yaml -f compose.gpu.yaml up --build    # two GPUs (not run yet)
+```
+
+```bash
+curl -X POST localhost:8000/jobs -H "X-API-Key: ..." -H "Content-Type: application/json" -d '{"brief": "Sonbahar için fincan"}'
+```
+
+| Address | What |
+|---|---|
+| `/healthz`, `/readyz` | Is it up; can it reach Redis. No key needed |
+| `/queue`, `/metrics` | Waiting, running and dead jobs; `/metrics` is in Prometheus format |
+| `/docs` | All endpoints |
+
+**n8n:** when keys are on, give the HTTP nodes a Header Auth credential: `X-API-Key` with a `service` key.
+
+Logs are one JSON object per line with run id, worker and request id. Brief texts are not logged.
+
+## On Google Cloud
+
+1. `cd deploy/terraform && terraform init && terraform apply -var project=... -var admin_cidr=<your IP>/32`
+2. Build the two images in [docker/Dockerfile](../docker/Dockerfile) and push them to the registry it prints.
+3. Install [KEDA](https://keda.sh), create the secret `aigc` (`REDIS_PASSWORD`, `AIGC_API_KEYS`).
+4. Put your project and region in [deploy/k8s/gke](../deploy/k8s/gke/kustomization.yaml), then `kubectl apply -k deploy/k8s/gke`.
 
 | Topic | Design |
 |---|---|
-| **Security** | ComfyUI and the pipeline API have no login. Keep both on a private network behind a gateway. |
-| **Queue** | ComfyUI runs one job at a time per process. For more, put a queue (Redis, SQS) in front of several workers. |
-| **Scaling** | One worker per GPU. Scale on queue length; GPU use is near 100% whenever a job runs, so it tells you little. |
-| **Cold start** | Image pull + loading the model. Keep one worker warm, or store models on a fast local disk. |
-| **Failure** | The client times out and the run ends as FAILED in the audit log. |
-| **Storage** | Run folders are on local disk. Several workers need object storage. |
+| **IAM** | Cluster nodes can write logs and pull images, nothing else. Pods get no Kubernetes token |
+| **Network** | Private nodes. The Kubernetes API answers one address range. The service has no public address |
+| **Scaling** | KEDA counts outstanding jobs: one worker each, up to 3, and 0 when idle. A quota of 3 GPUs is a hard stop on cost |
+| **Cost** | Runs even when idle: two shared disks of 1 TiB (the smallest Filestore offers), the cluster fee, NAT. See the price page before applying |
+| **Single points of failure** | One Redis, one API copy |
+
+## Not done yet
+
+TLS and a public gateway, personal login (SSO), Redis with a replica, object storage instead of a shared disk,
+load tests on real GPUs.
 
 ## Build or buy?
 

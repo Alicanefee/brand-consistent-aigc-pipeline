@@ -34,7 +34,10 @@ list is a first filter; the image checks and a human come after it.
 ## 4. Human approval
 
 The state machine has one path to export and it goes through a named person. An image that failed the
-automatic check cannot be approved at all. The approver's name is self-declared: there is no login yet.
+automatic check cannot be approved at all. With API keys switched on (`AIGC_API_KEYS`), the approver's name comes
+from the key, not from the request, and a key that may only submit jobs cannot approve. A `service` key (n8n) may
+pass on a person's name; the log then says `[via ...]`. Without keys, as in a local run, the name is self-declared.
+There is no personal login (SSO) yet.
 
 ## 5. Audit log
 
