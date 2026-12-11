@@ -18,6 +18,22 @@
 
 Measured 2026-12-11; seed 20261211; 3 runs per case; torch 2.14.1+cu130, diffusers 0.43.0.
 
+## NVIDIA L4
+
+| Case | Size | Steps | Batch | Type | s/image (median) | min-max | Peak VRAM GB | vs. baseline | USD / 1000 images |
+|---|---|---|---|---|---|---|---|---|---|
+| SDXL baseline | 1024 | 30 | 1 | bfloat16 | 11.23 | 11.104-11.379 | 12.12 | 1.00x | no price set |
+| SDXL 768px | 768 | 30 | 1 | bfloat16 | 6.40 | 6.347-6.439 | 9.98 | 1.75x | no price set |
+| SDXL 8 steps | 1024 | 8 | 1 | bfloat16 | 3.63 | 3.604-3.636 | 12.12 | 3.09x | no price set |
+| SDXL batch 4 | 1024 | 30 | 4 | bfloat16 | 12.54 | 12.507-12.614 | 19.19 | 0.90x | no price set |
+| SDXL without SDPA | 1024 | 30 | 1 | bfloat16 | 18.42 | 18.343-18.551 | 10.61 | 0.61x | no price set |
+| SDXL torch.compile | 1024 | 30 | 1 | bfloat16 | 11.09 | 10.963-11.158 | 12.06 | 1.01x | no price set |
+| SDXL + LCM, 4 steps | 1024 | 4 | 1 | bfloat16 | 2.79 | 2.782-2.796 | 12.3 | 4.02x | no price set |
+| SDXL + LCM, 8 steps | 1024 | 8 | 1 | bfloat16 | 4.83 | 4.809-4.855 | 12.3 | 2.32x | no price set |
+| SDXL + LCM, 4 steps, batch 4 | 1024 | 4 | 4 | bfloat16 | 3.10 | 3.101-3.135 | 19.46 | 3.62x | no price set |
+
+Measured 2026-12-11; seed 20261211; 3 runs per case; torch 2.14.1+cu130, diffusers 0.43.0.
+
 ## Method
 
 - Each case runs in its own process. The first call is a warm-up, reported separately and left out of the median.

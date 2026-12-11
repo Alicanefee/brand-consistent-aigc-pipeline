@@ -34,19 +34,21 @@ flowchart LR
 | D. VLM check | done | yes: scripted answers, tiny model | yes; agreement with a person **not yet** |
 | E. Agent loop, approval, audit log | done | yes | yes, up to human approval |
 | E. n8n workflow | done | links only; not imported into n8n yet | **not yet** |
-| F. Benchmark | done | yes: tiny model | yes: T4. A100 **not yet** |
+| F. Benchmark | done | yes: tiny model | yes: T4 and L4. A100 **not yet** |
 | G. Watermark, C2PA | done | yes | not needed |
 | H. Dockerfile | done | not built yet | **not yet** |
 | BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | not needed; **no live call yet** |
 
-## Measured on a Tesla T4
+## Measured
 
-| What | Result |
-|---|---|
-| SDXL, 1024 px, 30 steps | 28.6 s per image, 12.1 GB |
-| SDXL + LCM, 4 steps | 6.5 s per image (quality not compared) |
-| Brand LoRA: closer to the product | 12 of 12 pairs (product images are 3D renders) |
-| Known weakness | the automatic check does not notice a cup that is not the brand's |
+| Seconds per image, 1024 px | Tesla T4 | NVIDIA L4 |
+|---|---|---|
+| SDXL, 30 steps | 28.6 | 11.2 |
+| SDXL + LCM, 4 steps (quality not compared) | 6.5 | 2.8 |
+| SDXL, 4 images at once | out of memory | 12.5 |
+
+- **Brand LoRA:** closer to the product in 12 of 12 pairs (the product images are 3D renders).
+- **Known weakness:** the automatic check does not notice a cup that is not the brand's.
 
 Details: [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/REPORT.md](docs/REPORT.md).
 

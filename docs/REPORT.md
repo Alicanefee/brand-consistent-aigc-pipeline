@@ -32,12 +32,12 @@ Design choices:
 
 ## 4. Results
 
-All measured on 2026-12-11 on one Colab Tesla T4.
+All measured on 2026-12-11 on Colab: speed on a Tesla T4 and an L4, everything else on the T4.
 
 | Area | Where | Status |
 |---|---|---|
 | LoRA off/on | `results/lora/` | measured |
-| Speed and VRAM | [BENCHMARK.md](BENCHMARK.md) | measured on T4; FLUX and A100 not run |
+| Speed and VRAM | [BENCHMARK.md](BENCHMARK.md) | measured on T4 and L4; FLUX and A100 not run |
 | Brief to approval | below | run on 3 briefs, stopped at human approval |
 | Gate against a person | `scripts/qa_agreement.py` | not measured |
 | Watermark survival | [GOVERNANCE.md](GOVERNANCE.md#6-invisible-watermark) | measured |
@@ -90,7 +90,7 @@ Found while building.
 ## 6. Limits
 
 One product, one brand, one person's labels. The scores are similarity measures, not proof that customers
-prefer the images. Everything ran once, on one GPU. Nothing has run under real load.
+prefer the images. Speed was measured on two GPUs; everything else ran once, on one. Nothing has run under real load.
 
 ## 7. Next steps
 

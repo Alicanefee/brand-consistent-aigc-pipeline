@@ -8,3 +8,12 @@ date,gpu,gpu_gb,label,kind,dtype,attention,compiled,offload,size,steps,batch,see
 2026-12-11,Tesla T4,15.6,"SDXL + LCM, 4 steps",sdxl-lcm,float16,sdpa,False,False,1024,4,1,20261211,3,6.483,6.28,6.73,12.31,34.5,8.12,ok,2.14.1+cu130,0.43.0
 2026-12-11,Tesla T4,15.6,"SDXL + LCM, 8 steps",sdxl-lcm,float16,sdpa,False,False,1024,8,1,20261211,3,12.423,11.646,12.453,12.31,30.6,13.6,ok,2.14.1+cu130,0.43.0
 2026-12-11,Tesla T4,15.6,"SDXL + LCM, 4 steps, batch 4",sdxl-lcm,float16,sdpa,False,False,1024,4,4,20261211,3,,,,,31.8,29.91,out of GPU memory,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,SDXL baseline,sdxl,bfloat16,sdpa,False,False,1024,30,1,20261211,3,11.226,11.104,11.379,12.12,39.4,13.54,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,SDXL 768px,sdxl,bfloat16,sdpa,False,False,768,30,1,20261211,3,6.398,6.347,6.439,9.98,9.5,6.77,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,SDXL 8 steps,sdxl,bfloat16,sdpa,False,False,1024,8,1,20261211,3,3.628,3.604,3.636,12.12,9.5,4.03,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,SDXL batch 4,sdxl,bfloat16,sdpa,False,False,1024,30,4,20261211,3,12.543,12.507,12.614,19.19,9.3,50.85,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,SDXL without SDPA,sdxl,bfloat16,eager,False,False,1024,30,1,20261211,3,18.421,18.343,18.551,10.61,9.2,18.56,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,SDXL torch.compile,sdxl,bfloat16,sdpa,True,False,1024,30,1,20261211,3,11.088,10.963,11.158,12.06,9.2,145.7,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,"SDXL + LCM, 4 steps",sdxl-lcm,bfloat16,sdpa,False,False,1024,4,1,20261211,3,2.795,2.782,2.796,12.3,16.5,3.31,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,"SDXL + LCM, 8 steps",sdxl-lcm,bfloat16,sdpa,False,False,1024,8,1,20261211,3,4.835,4.809,4.855,12.3,12.3,5.28,ok,2.14.1+cu130,0.43.0
+2026-12-11,NVIDIA L4,23.7,"SDXL + LCM, 4 steps, batch 4",sdxl-lcm,bfloat16,sdpa,False,False,1024,4,4,20261211,3,3.105,3.101,3.135,19.46,12.3,12.97,ok,2.14.1+cu130,0.43.0
