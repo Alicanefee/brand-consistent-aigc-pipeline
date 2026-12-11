@@ -1,6 +1,7 @@
 """Three ways to turn GenParams into an image: diffusers, ComfyUI, and a labelled mock."""
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Protocol
 
@@ -20,10 +21,11 @@ class MockGenerator:
     """Draws a placeholder stamped MOCK, so the control flow can run without a GPU."""
     name = "mock"
 
-    def __init__(self, background: str = "#C89F7B"):
-        self.background = background
+    def __init__(self, background: str = "#C89F7B", delay_s: float = 0):
+        self.background, self.delay_s = background, delay_s  # the delay stands in for GPU time
 
     def generate(self, p: GenParams) -> Image.Image:
+        time.sleep(self.delay_s)
         img = Image.new("RGB", (p.width, p.height), self.background)
         ImageDraw.Draw(img).text((40, 40), f"MOCK - not a generated image\nseed {p.seed}", fill="#1F3A34")
         return img
@@ -45,8 +47,13 @@ class DiffusersGenerator:
                  offload: bool | None = None, attention: str = "sdpa", compile_: bool = False,
                  dtype: str | None = None):
         import torch
-        from diffusers import (AutoencoderKL, DPMSolverMultistepScheduler, FluxPipeline, LCMScheduler,
-                               StableDiffusionXLPipeline)
+        from diffusers import (
+            AutoencoderKL,
+            DPMSolverMultistepScheduler,
+            FluxPipeline,
+            LCMScheduler,
+            StableDiffusionXLPipeline,
+        )
         if kind not in ("sdxl", "sdxl-lcm", "flux-schnell"):
             raise ValueError(f"unknown kind '{kind}'")
         self.torch, self.kind, self.name = torch, kind, f"diffusers:{kind}"

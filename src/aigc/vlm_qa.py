@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 from pydantic import ValidationError
 
+from .config import ROOT
 from .schemas import QAReport, VLMObservation
 
 CHECKLIST = """You are a strict quality inspector for product photos of: {product}.
@@ -80,6 +81,11 @@ def observe(inspector: Inspector, image: Image.Image, brand: dict) -> VLMObserva
     raise ValueError(f"VLM gave no valid answer twice: {error}")
 
 
+def reference_images(qa: dict) -> list[Path]:
+    folder = ROOT / qa["reference_dir"] if qa.get("reference_dir") else None
+    return sorted(p for p in folder.glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg")) if folder else []
+
+
 def evaluate(path: str | Path, prompt: str, brand: dict, inspector: Inspector) -> QAReport:
     path, qa, palette = Path(path), brand["qa"], brand["palette"]
     report = QAReport(image=path.name, decision="reject", reasons=[], backend=inspector.name)
@@ -91,6 +97,9 @@ def evaluate(path: str | Path, prompt: str, brand: dict, inspector: Inspector) -
         report.clip_score = round(inspector.clip_score(image, prompt), 4)
         report.nsfw_score = round(inspector.nsfw_score(image), 4)
         report.palette_coverage = round(palette_coverage(image, palette["colors"], palette["max_delta_e"]), 4)
+        references = reference_images(qa)
+        if references:  # an inspector that cannot compare makes this raise, so the gate fails closed
+            report.reference_similarity = round(inspector.reference_similarity(image, references), 4)
     except Exception as exc:  # fail closed
         report.reasons.append(f"check_error: {type(exc).__name__}: {exc}"[:300])
         return report
@@ -105,6 +114,8 @@ def evaluate(path: str | Path, prompt: str, brand: dict, inspector: Inspector) -
         report.reasons.append("nsfw")
     if not report.palette_coverage >= palette["min_coverage"]:
         report.reasons.append("palette")
+    if report.reference_similarity is not None and not report.reference_similarity >= qa["min_reference_similarity"]:
+        report.reasons.append("not_our_product")
     report.decision = "reject" if report.reasons else "accept"
     return report
 

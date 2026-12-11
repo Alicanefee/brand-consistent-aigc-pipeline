@@ -18,6 +18,11 @@ qa:
   # PROVISIONAL thresholds: calibrate on hand-labelled images before trusting (docs/REPORT.md)
   min_clip_score: 0.22
   max_nsfw: 0.20
+  # Is it THIS product? Mean CLIP similarity to approved pictures in reference_dir. Skipped if there are none.
+  # 0.74 splits the 24 LoRA test images (without: 0.57-0.70, with: 0.78-0.88). Chosen on those same images, so
+  # it is provisional until tested on new ones.
+  reference_dir: data/reference
+  min_reference_similarity: 0.74
 blocklist:
   # Matching is accent-, case- and Turkish-I-insensitive, on whole words.
   real_brands: [starbucks, nespresso, lavazza, illy, nescafe, kurukahveci mehmet efendi, kahve dunyasi, espresso lab, mehmet efendi, coca cola, nike, adidas, apple logo]

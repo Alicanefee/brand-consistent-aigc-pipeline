@@ -51,5 +51,6 @@ class QAReport(BaseModel):
     clip_score: float | None = None
     nsfw_score: float | None = None
     palette_coverage: float | None = None
+    reference_similarity: float | None = None
     observation: VLMObservation | None = None
     backend: str

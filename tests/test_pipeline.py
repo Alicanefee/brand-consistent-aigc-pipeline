@@ -289,6 +289,7 @@ def test_comfy_client_success_error_timeout():
 def test_api_journey(tmp_path, monkeypatch):
     pytest.importorskip("fastapi")
     from fastapi.testclient import TestClient
+
     from aigc.api import create_app
     monkeypatch.chdir(tmp_path)
     c = TestClient(create_app(make(tmp_path / "runs", [GOOD])))

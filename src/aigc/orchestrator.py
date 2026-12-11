@@ -6,6 +6,7 @@ verified on every load, so a run with an edited log cannot continue.
 from __future__ import annotations
 
 import json
+import logging
 import re
 import uuid
 from pathlib import Path
@@ -19,6 +20,7 @@ from .config import brand_rules, pipeline_config
 from .schemas import CreativeSpec, GenParams
 from .statemachine import IllegalTransition, StateMachine
 
+log = logging.getLogger("aigc.pipeline")
 SYSTEM_ACTOR = "pipeline"
 DECISIONS = ("approve", "request_changes", "reject")
 
@@ -31,6 +33,7 @@ class Orchestrator:
         self.machine = StateMachine(self.cfg["pipeline"])
         self.max_attempts: int = self.cfg["pipeline"]["max_attempts"]
         self.runs_dir = Path(runs_dir)
+        self.guard: Callable[[str], None] | None = None  # raises if this process may no longer write
 
     # ---- state ---------------------------------------------------------------
     def _dir(self, run_id: str) -> Path:
@@ -51,7 +54,7 @@ class Orchestrator:
             event, d = r["event"], r["data"]
             if event == "generate":
                 s["attempts"] += 1
-                s["image"] = d["image"]
+                s["image"], s["backend"] = d["image"], d["backend"]
             elif event in ("specify", "revise"):
                 s["spec"], s["params"] = d["spec"], d["params"]
             elif event in ("qa_pass", "qa_fail"):
@@ -68,7 +71,10 @@ class Orchestrator:
     def _move(self, run_id: str, event: str, data: dict, actor: str = SYSTEM_ACTOR) -> dict:
         state = self.status(run_id)["state"]
         target = self.machine.next(state, event)
+        if self.guard:
+            self.guard(run_id)
         self.log(run_id).append(actor, event, data, **{"from": state, "to": target})
+        log.info("transition", extra={"run": run_id, "event": event, "from": state, "to": target})
         return self.status(run_id)
 
     def _require(self, run_id: str, event: str) -> dict:
@@ -78,6 +84,7 @@ class Orchestrator:
         return s
 
     def _error(self, run_id: str, step: str, exc: Exception) -> dict:
+        log.error("step failed", extra={"run": run_id, "step": step, "error_type": type(exc).__name__})
         return self._move(run_id, "error", {"step": step, "error": f"{type(exc).__name__}: {exc}"[:500]})
 
     # ---- steps ---------------------------------------------------------------
@@ -105,6 +112,8 @@ class Orchestrator:
 
     def generate(self, run_id: str) -> dict:
         s = self._require(run_id, "generate")
+        if self.generator is None:
+            raise ValueError("this process has no models; use the queue")
         params = GenParams(**s["params"])
         file = self._dir(run_id) / f"attempt_{s['attempts'] + 1}.png"
         try:
@@ -116,6 +125,8 @@ class Orchestrator:
 
     def check(self, run_id: str) -> dict:
         s = self._require(run_id, "qa_pass")
+        if self.inspector is None:
+            raise ValueError("this process has no models; use the queue")
         report = vlm_qa.evaluate(self._dir(run_id) / s["image"], s["params"]["prompt"], self.brand, self.inspector)
         data = report.model_dump()
         (self._dir(run_id) / f"{Path(s['image']).stem}_qa.json").write_text(
@@ -163,7 +174,7 @@ class Orchestrator:
                 image = governance.add_watermark(image)
             image.save(tmp)
             if c2pa:
-                governance.sign_c2pa(tmp, final, model=self.generator.name)
+                governance.sign_c2pa(tmp, final, model=s["backend"])
             else:
                 image.save(final)
         except Exception as exc:

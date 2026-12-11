@@ -19,3 +19,9 @@ data/lora/*
 !data/lora/.gitkeep
 *.safetensors
 *.ckpt
+data/reference/*
+!data/reference/.gitkeep
+results/**/images/
+.terraform/
+*.tfstate*
+*.tfvars

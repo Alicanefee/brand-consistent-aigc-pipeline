@@ -2,12 +2,12 @@
 import csv
 import json
 
-import pytest
-from PIL import Image
-
 import prepare_dataset
+import pytest
 import qa_agreement
 import render_benchmark as rb
+from PIL import Image
+
 from aigc.config import ROOT, load_yaml
 
 ROW = dict(date="2026-01-01", gpu="Tesla T4", gpu_gb="15.8", label="SDXL baseline", dtype="float16", offload="False",

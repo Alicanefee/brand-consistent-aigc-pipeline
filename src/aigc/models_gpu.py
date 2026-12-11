@@ -1,6 +1,9 @@
 """Real checking models (torch). Imported lazily so the rest runs without a GPU."""
 from __future__ import annotations
 
+from functools import lru_cache
+from pathlib import Path
+
 import torch
 from PIL import Image
 
@@ -16,6 +19,7 @@ class LocalScores:
         from transformers import CLIPModel, CLIPProcessor, pipeline
         self.clip = CLIPModel.from_pretrained(clip_id).eval()
         self.clip_processor = CLIPProcessor.from_pretrained(clip_id)
+        self._references: tuple = (None, None)
         self.nsfw = pipeline("image-classification", model=nsfw_id, device=-1)
 
     @torch.inference_mode()
@@ -24,6 +28,13 @@ class LocalScores:
                                      padding=True, truncation=True)
         out = self.clip(**inputs)
         return float(torch.nn.functional.cosine_similarity(out.image_embeds, out.text_embeds)[0])
+
+    def reference_similarity(self, image: Image.Image, references: list[Path]) -> float:
+        key = tuple((p, p.stat().st_mtime) for p in references)
+        if self._references[0] != key:
+            opened = [Image.open(p).convert("RGB") for p in references]
+            self._references = (key, clip_image_embeddings(opened))
+        return float((clip_image_embeddings([image]) @ self._references[1].T).mean())
 
     def nsfw_score(self, image: Image.Image) -> float:
         scores = {r["label"].lower(): r["score"] for r in self.nsfw(image)}
@@ -85,10 +96,14 @@ class QwenInspector(LocalScores):
                            {"role": "user", "content": [{"type": "text", "text": user}]}])
 
 
+@lru_cache(maxsize=1)
+def _clip_vision(clip_id: str):
+    from transformers import CLIPImageProcessor, CLIPVisionModelWithProjection
+    return CLIPVisionModelWithProjection.from_pretrained(clip_id).eval(), CLIPImageProcessor.from_pretrained(clip_id)
+
+
 @torch.inference_mode()
 def clip_image_embeddings(images: list[Image.Image], clip_id: str = CLIP_ID) -> torch.Tensor:
-    from transformers import CLIPImageProcessor, CLIPVisionModelWithProjection
-    model = CLIPVisionModelWithProjection.from_pretrained(clip_id).eval()
-    processor = CLIPImageProcessor.from_pretrained(clip_id)
+    model, processor = _clip_vision(clip_id)
     embeds = [model(**processor(images=im.convert("RGB"), return_tensors="pt")).image_embeds for im in images]
     return torch.nn.functional.normalize(torch.cat(embeds), dim=-1)

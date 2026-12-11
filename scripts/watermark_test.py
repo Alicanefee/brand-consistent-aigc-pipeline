@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
-from aigc.governance import WATERMARK, add_watermark, bit_accuracy, read_watermark
+from aigc.governance import add_watermark, bit_accuracy, read_watermark
 
 ROOT = Path(__file__).resolve().parents[1]
 
