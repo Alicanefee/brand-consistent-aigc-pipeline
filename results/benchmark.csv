@@ -21,3 +21,12 @@ date,gpu,gpu_gb,label,kind,dtype,attention,compiled,offload,size,steps,batch,see
 2026-12-11,NVIDIA L4,23.7,"FLUX.1-schnell, 4 steps, 768px",flux-schnell,bfloat16,sdpa,False,True,768,4,1,20261211,3,,,,,12.2,,out of GPU memory,2.14.1+cu130,0.43.0
 2026-12-11,NVIDIA L4,23.7,"FLUX.1-schnell 4-bit, 4 steps",flux-schnell,nf4,sdpa,False,False,1024,4,1,20261211,3,7.783,7.734,7.826,16.51,70.4,9.96,ok,2.14.1+cu130,0.43.0
 2026-12-11,NVIDIA L4,23.7,"FLUX.1-schnell 4-bit, 4 steps, 768px",flux-schnell,nf4,sdpa,False,False,768,4,1,20261211,3,4.446,4.425,4.461,,70.4,,ok,2.14.1+cu130,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,SDXL baseline,sdxl,bfloat16,sdpa,False,False,1024,30,1,20261211,3,11.328,11.164,11.576,12.17,140.5,18.06,ok,2.8.0+cu129,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,SDXL 768px,sdxl,bfloat16,sdpa,False,False,768,30,1,20261211,3,6.582,6.491,6.713,10.02,19.9,6.9,ok,2.8.0+cu129,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,SDXL 8 steps,sdxl,bfloat16,sdpa,False,False,1024,8,1,20261211,3,3.635,3.622,4.755,12.17,13.8,4.01,ok,2.8.0+cu129,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,SDXL batch 4,sdxl,bfloat16,sdpa,False,False,1024,30,4,20261211,3,,,,,13.9,54.86,out of GPU memory,2.8.0+cu129,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,SDXL without SDPA,sdxl,bfloat16,eager,False,False,1024,30,1,20261211,3,23.292,22.328,23.638,11.07,12.3,18.37,ok,2.8.0+cu129,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,SDXL torch.compile,sdxl,bfloat16,sdpa,True,False,1024,30,1,20261211,3,10.594,10.524,10.758,12.27,18.1,152.14,ok,2.8.0+cu129,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,"SDXL + LCM, 4 steps",sdxl-lcm,bfloat16,sdpa,False,False,1024,4,1,20261211,3,2.907,2.87,2.912,12.35,24.6,3.53,ok,2.8.0+cu129,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,"SDXL + LCM, 8 steps",sdxl-lcm,bfloat16,sdpa,False,False,1024,8,1,20261211,3,5.029,5.006,5.051,12.35,21.4,5.86,ok,2.8.0+cu129,0.43.0
+2026-12-12,NVIDIA RTX A4000,15.7,"SDXL + LCM, 4 steps, batch 4",sdxl-lcm,bfloat16,sdpa,False,False,1024,4,4,20261211,3,,,,,22.4,14.18,out of GPU memory,2.8.0+cu129,0.43.0

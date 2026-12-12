@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-12",
+  "gpu": "NVIDIA RTX A4000",
+  "script": "scripts/quality_eval.py --skip-flux",
+  "seeds": [1, 2, 3],
+  "baseline": "SDXL 30 steps",
+  "settings": {
+    "SDXL 30 steps": {"images": 12, "s_per_image_median": 14.57, "accepted_by_check": 12, "clip_score_mean": 0.287, "clip_score_better_than_baseline": 0, "similarity_to_baseline_mean": 1.0, "palette_coverage_mean": 0.884},
+    "SDXL 8 steps": {"images": 12, "s_per_image_median": 4.36, "accepted_by_check": 12, "clip_score_mean": 0.2979, "clip_score_better_than_baseline": 9, "similarity_to_baseline_mean": 0.9195, "palette_coverage_mean": 0.87},
+    "SDXL + LCM 8 steps": {"images": 12, "s_per_image_median": 6.03, "accepted_by_check": 12, "clip_score_mean": 0.2951, "clip_score_better_than_baseline": 8, "similarity_to_baseline_mean": 0.9088, "palette_coverage_mean": 0.849},
+    "SDXL + LCM 4 steps": {"images": 12, "s_per_image_median": 3.49, "accepted_by_check": 12, "clip_score_mean": 0.2953, "clip_score_better_than_baseline": 8, "similarity_to_baseline_mean": 0.9214, "palette_coverage_mean": 0.864}
+  },
+  "note": "Seconds here include the quality script's own overhead and differ from results/benchmark.csv. The other GPU was serving jobs at the same time."
+}

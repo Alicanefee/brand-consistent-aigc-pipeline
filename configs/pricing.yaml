@@ -4,3 +4,4 @@ gpus:
   "Tesla T4":   {usd_per_hour: null, source: null, date: null}
   "A100":       {usd_per_hour: null, source: null, date: null}
   "L4":         {usd_per_hour: null, source: null, date: null}
+  "RTX A4000":  {usd_per_hour: 0.255, source: "RunPod console, 2 x RTX A4000 pod billed 0.51 USD/h, divided by 2", date: "2026-12-12"}

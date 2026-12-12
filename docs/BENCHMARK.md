@@ -38,6 +38,26 @@ Measured 2026-12-11; seed 20261211; 3 runs per case; torch 2.14.1+cu130, diffuse
 
 Measured 2026-12-11; seed 20261211; 3 runs per case; torch 2.14.1+cu130, diffusers 0.43.0.
 
+## NVIDIA RTX A4000
+
+| Case | Size | Steps | Batch | Type | s/image (median) | min-max | Peak VRAM GB | vs. baseline | USD / 1000 images |
+|---|---|---|---|---|---|---|---|---|---|
+| SDXL baseline | 1024 | 30 | 1 | bfloat16 | 11.33 | 11.164-11.576 | 12.17 | 1.00x | 0.80 |
+| SDXL 768px | 768 | 30 | 1 | bfloat16 | 6.58 | 6.491-6.713 | 10.02 | 1.72x | 0.47 |
+| SDXL 8 steps | 1024 | 8 | 1 | bfloat16 | 3.63 | 3.622-4.755 | 12.17 | 3.12x | 0.26 |
+| SDXL batch 4 | 1024 | 30 | 4 | bfloat16 | **out of GPU memory** | | | | |
+| SDXL without SDPA | 1024 | 30 | 1 | bfloat16 | 23.29 | 22.328-23.638 | 11.07 | 0.49x | 1.65 |
+| SDXL torch.compile | 1024 | 30 | 1 | bfloat16 | 10.59 | 10.524-10.758 | 12.27 | 1.07x | 0.75 |
+| SDXL + LCM, 4 steps | 1024 | 4 | 1 | bfloat16 | 2.91 | 2.87-2.912 | 12.35 | 3.90x | 0.21 |
+| SDXL + LCM, 8 steps | 1024 | 8 | 1 | bfloat16 | 5.03 | 5.006-5.051 | 12.35 | 2.25x | 0.36 |
+| SDXL + LCM, 4 steps, batch 4 | 1024 | 4 | 4 | bfloat16 | **out of GPU memory** | | | | |
+
+Measured 2026-12-12; seed 20261211; 3 runs per case; torch 2.8.0+cu129, diffusers 0.43.0.
+
+## Price sources
+
+- NVIDIA RTX A4000: 0.255 USD/hour, RunPod console, 2 x RTX A4000 pod billed 0.51 USD/h, divided by 2, 2026-12-12
+
 ## Method
 
 - Each case runs in its own process. The first call is a warm-up, reported separately and left out of the median.

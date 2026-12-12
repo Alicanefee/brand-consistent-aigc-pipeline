@@ -7,6 +7,7 @@
 | Both, on Google Cloud | Run on Google Cloud Shell (4 vCPU, 15 GB) on 2026-12-12 with mock models: Compose 9 of 9 jobs with a worker killed; Kubernetes + KEDA 12 of 12 jobs, 0 -> 3 -> 0 workers. A temporary machine, not a deployment. [Log](../results/cloudshell/log.txt), `scripts/cloudshell_test.sh` |
 | Google Cloud (Terraform, GKE with L4 GPUs) | Validated and rendered in CI. **Never applied**: it costs money |
 | One real GPU (T4) | 3 jobs; one worker killed in the middle of a job; nothing lost. See [REPORT.md](REPORT.md#queue-with-real-models) |
+| A rented GPU machine, open to the internet | One-hour trial on RunPod (2 x RTX A4000) on 2026-12-12: `scripts/serve_gpu.sh`, 4 jobs sent from a laptop through the public address, 0 lost; Cloudflare tunnel in front, exported pictures cached at the edge (`HIT`). Stopped after the trial. [Results](../results/runpod/README.md) |
 | Several GPUs at once | **Not run** |
 | BytePlus | No live API call yet |
 
@@ -69,7 +70,7 @@ Logs are one JSON object per line with run id, worker and request id. Brief text
 
 ## Not done yet
 
-TLS and a public gateway, personal login (SSO), Redis with a replica, object storage instead of a shared disk,
+A standing deployment (the RunPod trial was stopped), personal login (SSO), Redis with a replica, object storage instead of a shared disk,
 load tests on real GPUs.
 
 ## Build or buy?

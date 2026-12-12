@@ -38,11 +38,12 @@ flowchart LR
 | D. VLM check | done | yes: scripted answers, tiny model | yes; agreement with a person **not yet** |
 | E. Agent loop, approval, audit log | done | yes | yes, up to human approval |
 | E. n8n workflow | done | links only; not imported into n8n yet | **not yet** |
-| F. Benchmark | done | yes: tiny model | yes: T4 and L4. A100 **not yet** |
+| F. Benchmark | done | yes: tiny model | yes: T4, L4 and RTX A4000. A100 **not yet** |
 | G. Watermark, C2PA | done | yes | not needed |
-| H. Queue, workers, API keys, JSON logs | done | yes: real Redis in CI | yes: one T4, 3 jobs, one worker killed |
+| H. Queue, workers, API keys, JSON logs | done | yes: real Redis in CI | yes: one T4, 3 jobs, one worker killed; RunPod A4000, 4 jobs sent from outside |
 | I. Docker Compose, Kubernetes autoscaling | done | yes: in CI and on Google Cloud Shell, mock models | **not yet** |
 | J. Google Cloud (Terraform) | done | validated only, never applied | **not yet** |
+| K. Run on a rented GPU, CDN in front | done | public-asset route tested | yes: one-hour RunPod trial behind Cloudflare, see [results/runpod](results/runpod/README.md); stopped afterwards |
 | BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | not needed; **no live call yet** |
 
 ## Measured
