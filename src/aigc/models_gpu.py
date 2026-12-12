@@ -44,16 +44,17 @@ class LocalScores:
 class SeedInspector(LocalScores):
     """BytePlus Seed for the checklist; CLIP and NSFW stay local. Needs no GPU."""
 
-    def __init__(self, client=None, model: str | None = None, **kw):
+    def __init__(self, client=None, model: str | None = None, thinking: bool | None = None, **kw):
         from .byteplus import ArkClient
         from .config import load_yaml
         super().__init__(**kw)
         self.client = client or ArkClient()
         self.model = model or load_yaml("configs/byteplus.yaml")["defaults"]["vision"]
+        self.thinking = thinking  # None = model default (reasoning on); False is ~5x faster, see results/byteplus
         self.name = f"byteplus:{self.model}"
 
     def ask(self, image: Image.Image, question: str) -> str:
-        return self.client.ask(self.model, question, [image])
+        return self.client.ask(self.model, question, [image], thinking=self.thinking)
 
     def complete(self, system: str, user: str) -> str:
         return self.client.ask(self.model, f"{system}\n\n{user}")

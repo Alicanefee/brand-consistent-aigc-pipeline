@@ -121,6 +121,16 @@ def test_vision_answer_skips_reasoning():
     assert c.ask("m", "q", [Image.new("RGB", (9, 9))]) == "yes"
 
 
+def test_thinking_switch():
+    answer = (200, {"output": [{"type": "message", "content": [{"type": "output_text", "text": "ok"}]}]})
+    c = client(answer)
+    c.ask("m", "q")
+    c.ask("m", "q", thinking=False)
+    first, second = (json.loads(r.content) for r in c.seen)
+    assert "thinking" not in first  # model default unless asked
+    assert second["thinking"] == {"type": "disabled"}
+
+
 def test_prices():
     pro = "dola-seedream-5-0-pro-260628"
     assert image_cost(pro, 1024, 1024) == 0.045

@@ -156,11 +156,15 @@ class ArkClient:
             raise
 
     # ---- Seed (vision) -------------------------------------------------------
-    def ask(self, model: str, question: str, images=()) -> str:
+    def ask(self, model: str, question: str, images=(), thinking: bool | None = None) -> str:
+        """thinking=False turns the model's reasoning off: on the checklist that took the answer from ~18 s to
+        about 3 s, at a small cost in accuracy (results/byteplus). None leaves the model's default."""
         content = [{"type": "input_image", "image_url": data_uri(im)} for im in images]
         content.append({"type": "input_text", "text": question})
-        data = self._call("POST", "responses", {"model": model, "stream": False,
-                                                "input": [{"role": "user", "content": content}]})
+        body = {"model": model, "stream": False, "input": [{"role": "user", "content": content}]}
+        if thinking is not None:
+            body["thinking"] = {"type": "enabled" if thinking else "disabled"}
+        data = self._call("POST", "responses", body)
         text = "".join(c.get("text", "") for o in data.get("output", []) if o.get("type") == "message"
                        for c in o.get("content", []) if c.get("type") == "output_text")
         if not text:

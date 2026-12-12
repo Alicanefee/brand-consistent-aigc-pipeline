@@ -3,8 +3,9 @@
 The same pipeline can run on ByteDance models instead of a self-hosted GPU. Only the generator and the
 checker change; the state machine, human approval, audit log, watermark and C2PA stay the same.
 
-> **Status:** written from the official API reference and tested against a fake server. **No live call has been
-> made from this repo yet.** Live results will appear in `results/byteplus.csv`.
+> **Status:** tested against a fake server. Live on 2026-12-12: the **Seed 2.0 Pro checker** (see
+> [results/byteplus](../results/byteplus/README.md)). **Seedream and Seedance have not made an image or video yet**:
+> the account's Free Credits Only Mode refuses paid image calls, and video needs a 30 USD prepaid plan.
 
 ```mermaid
 flowchart LR

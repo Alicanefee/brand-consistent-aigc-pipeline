@@ -10,7 +10,7 @@
 | A rented GPU machine, open to the internet | One-hour trial on RunPod (2 x RTX A4000) on 2026-12-12: `scripts/serve_gpu.sh`, 4 jobs sent from a laptop through the public address, 0 lost; Cloudflare tunnel in front, exported pictures cached at the edge (`HIT`). Stopped after the trial. [Results](../results/runpod/README.md) |
 | Several GPUs at once | Run on RunPod (2 x RTX PRO 4000) on 2026-12-12: Redis queue 2.00x faster on 2 GPUs, a killed worker lost nothing; Ray Serve 1.93x, a killed replica lost 1 of 8 requests without a retry. Also vLLM, Triton, KServe. Stopped afterwards. [Results](../results/serving/README.md) |
 | KServe | Predictor and InferenceService run in CI on kind (mock model); the GPU InferenceService is checked against the CRD, **not deployed** |
-| BytePlus | No live API call yet |
+| BytePlus | Seed 2.0 Pro checker called live on 2026-12-12 ([results](../results/byteplus/README.md)); Seedream image and Seedance video **not run yet** |
 
 ## How it works
 
