@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 out=results/serving; mkdir -p "$out"; log="$out/log.txt"
 say() { echo "$(date -u +%T) $*" | tee -a "$log"; }
 export HF_HOME=${HF_HOME:-/workspace/hf} PYTHONPATH=src
-pip install -q --ignore-installed cryptography && pip install -q -e ".[api,queue,governance,gpu,ray,triton,kserve]"
+pip install -q --ignore-installed cryptography PyJWT blinker && pip install -q -e ".[api,queue,governance,gpu,ray,triton,kserve]" || { say "install failed"; exit 1; }
 (python -m venv /workspace/vllm-env && /workspace/vllm-env/bin/pip install -q vllm >"$out/vllm_install.txt" 2>&1) &
 vllm_install=$!
 
