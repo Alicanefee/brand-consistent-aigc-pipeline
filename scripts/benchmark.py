@@ -77,6 +77,10 @@ def run_one(case: dict, runs: int, seed: int, save: Path | None) -> dict:
                                compile_=case.get("compile_", False), dtype=case.get("dtype"))
         if case.get("trt"):  # UNet compiled to a TensorRT engine by Torch-TensorRT, on the first call
             import torch_tensorrt  # noqa: F401  (registers the backend)
+            if g.adapters:  # a compiled UNet cannot switch LoRA adapters: bake them into the weights first
+                g.pipe.fuse_lora(adapter_names=list(g.adapters), lora_scale=1.0)
+                g.pipe.unload_lora_weights()
+                g.adapters = {}
             g.pipe.unet = torch.compile(g.pipe.unet, backend="torch_tensorrt", dynamic=False,
                                         options={"enabled_precisions": {torch.float16}, "truncate_double": True,
                                                  "min_block_size": 1})
