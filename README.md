@@ -45,7 +45,7 @@ flowchart LR
 | J. Google Cloud (Terraform) | done | validated only, never applied | **not yet** |
 | K. Run on a rented GPU, CDN in front | done | public-asset route tested | yes: one-hour RunPod trial behind Cloudflare, see [results/runpod](results/runpod/README.md); stopped afterwards |
 | L. Other serving: Ray Serve, vLLM, Triton, KServe, TensorRT | done | KServe on kind in CI, Ray Serve with mock replicas | yes: 2 x RTX PRO 4000 on RunPod, see [results/serving](results/serving/README.md); KServe on a GPU cluster **not yet** |
-| BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | Seed checker **live** (48+ calls, [results](results/byteplus/README.md)); Seedream and Seedance **not run yet** (account limits) |
+| BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | **live** ([results](results/byteplus/README.md)): Seedream 4.5 pictures 12/12 through the gate, reference photo kept the product in 7/8 (0/8 without), whole service with 2 workers 4/4; Seed checker. Seedance video **not run** (needs a 30 USD plan) |
 
 ## Measured
 

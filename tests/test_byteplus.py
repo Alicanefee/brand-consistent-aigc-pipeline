@@ -143,3 +143,70 @@ def test_seedream_prompt_drops_the_lora_word():
     g = SeedreamGenerator(client(B64), references=["a.png"], trigger="kmrl")
     text = g.prompt(GenParams(prompt="photo of kmrl matte cup"))
     assert "kmrl" not in text and "image 1" in text
+
+
+# ---- production behaviour: size, spend cap, fallback, resumable video --------------------------------------
+def test_fit_size_raises_to_the_model_minimum():
+    from aigc.byteplus import fit_size
+    assert fit_size("seedream-4-5-251128", 1024, 1024) == (1920, 1920)
+    w, h = fit_size("seedream-4-5-251128", 1024, 576)  # keeps the shape
+    assert w * h >= 3686400 and abs(w / h - 1024 / 576) < 0.01
+    assert fit_size("dola-seedream-5-0-flash-260915", 1024, 1024) == (1024, 1024)
+
+
+def test_spend_cap_stops_before_the_call():
+    c = client(B64)
+    c.max_usd = 0.03
+    c.image("dola-seedream-5-0-flash-260915", "p", 1024, 1024)  # 0.018
+    with pytest.raises(ArkError) as e:
+        c.image("dola-seedream-5-0-flash-260915", "p", 1024, 1024)
+    assert e.value.code == "BudgetExceeded" and len(c.seen) == 1
+
+
+PAUSED = (403, {"error": {"code": "SetLimitExceeded", "message": "paused"}})
+BAD = (400, {"error": {"code": "InvalidParameter", "message": "bad prompt"}})
+
+
+def test_generator_falls_back_and_returns_the_size_asked_for():
+    c = client(PAUSED, B64)
+    g = SeedreamGenerator(client=c, fallbacks=["dola-seedream-5-0-flash-260915", "seedream-4-5-251128"])
+    im = g.generate(GenParams(prompt="cup", width=1024, height=1024))
+    sent = [json.loads(r.content) for r in c.seen]
+    assert [b["model"] for b in sent] == ["dola-seedream-5-0-flash-260915", "seedream-4-5-251128"]
+    assert sent[1]["size"] == "1920x1920" and im.size == (1024, 1024)
+    assert g.name == "byteplus:seedream-4-5-251128" and g.skipped == {"dola-seedream-5-0-flash-260915": "SetLimitExceeded"}
+    g.generate(GenParams(prompt="cup", width=1024, height=1024))  # the paused model is not asked again
+    assert json.loads(c.seen[-1].content)["model"] == "seedream-4-5-251128"
+
+
+def test_generator_does_not_hide_other_errors():
+    g = SeedreamGenerator(client=client(BAD), fallbacks=["a", "b"])
+    with pytest.raises(ArkError) as e:
+        g.generate(GenParams(prompt="cup", width=1024, height=1024))
+    assert e.value.code == "InvalidParameter"
+
+
+def test_video_resumes_the_saved_task(tmp_path):
+    from aigc.byteplus import SeedanceAnimator
+    frame = tmp_path / "f.png"
+    Image.new("RGB", (64, 64)).save(frame)
+    out = tmp_path / "v.mp4"
+    out.with_suffix(".task.json").write_text(json.dumps({"model": "m", "task": "t1"}))
+    c = client((200, {"id": "t1", "status": "succeeded", "content": {"video_url": "https://cdn.example/v.mp4"}}),
+               b"video")
+    r = SeedanceAnimator(client=c, models=["m"]).animate(frame, out, "steam rises")
+    assert out.read_bytes() == b"video" and r["task"] == "t1"
+    assert not any(req.method == "POST" for req in c.seen)  # no second paid task
+    assert not out.with_suffix(".task.json").exists()
+
+
+def test_video_falls_back_when_a_model_is_closed(tmp_path):
+    from aigc.byteplus import SeedanceAnimator
+    frame = tmp_path / "f.png"
+    Image.new("RGB", (64, 64)).save(frame)
+    closed = (404, {"error": {"code": "ModelNotOpen", "message": "not open"}})
+    c = client(closed, (200, {"id": "t2"}),
+               (200, {"id": "t2", "status": "succeeded", "content": {"video_url": "https://cdn.example/v.mp4"}}),
+               b"video")
+    r = SeedanceAnimator(client=c, models=["mini", "full"]).animate(frame, tmp_path / "v.mp4", "steam")
+    assert r["model"] == "full" and r["task"] == "t2"

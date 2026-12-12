@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-12",
+  "redis": "fakeredis (in process)",
+  "jobs": 4,
+  "workers": 2,
+  "wall_s": 128.5,
+  "jobs_per_min": 1.87,
+  "states": {
+    "AWAITING_APPROVAL": 4
+  },
+  "attempts": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "lost": 0,
+  "image_models_used": [
+    "seedream-4-5-251128"
+  ],
+  "models_skipped": {
+    "dola-seedream-5-0-flash-260915": "SetLimitExceeded",
+    "dola-seedream-5-5-261028": "SetLimitExceeded"
+  },
+  "images": 4,
+  "image_seconds": [
+    16.05,
+    7.58,
+    7.48,
+    11.17
+  ],
+  "exported": true,
+  "export_state": "EXPORTED",
+  "audit_logs_verified": true,
+  "queue": {
+    "outstanding": 0,
+    "running": 0,
+    "dead": 0,
+    "oldest_s": 0.0
+  },
+  "spend_counted_usd": 0.2,
+  "note": "Seedream 4.5 has no list price in configs/byteplus.yaml; the spend guard counted 0.05 USD per image. The account was in Free Credits Only Mode."
+}

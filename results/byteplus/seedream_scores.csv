@@ -1,0 +1,30 @@
+part,model,scene,try_,references,seconds,list_price_usd,file,clip_score,brand_score,palette_coverage,decision,reasons,similarity_to_reference,same_shape,same_colour,same_handle,judge_score,same_product
+A,seedream-4-5-251128,on a rustic breakfast table,0,0,11.32,,A_A_0ref_0_0.png,0.2613,1.0,0.9898,accept,,,,,,,
+A,seedream-4-5-251128,on a rustic breakfast table,1,0,6.52,,A_A_0ref_0_1.png,0.303,1.0,0.9921,accept,,,,,,,
+A,seedream-4-5-251128,on a rustic breakfast table,2,0,7.77,,A_A_0ref_0_2.png,0.2954,1.0,0.9977,accept,,,,,,,
+A,seedream-4-5-251128,on a tidy office desk,0,0,7.84,,A_A_0ref_1_0.png,0.2738,1.0,0.8722,accept,,,,,,,
+A,seedream-4-5-251128,on a tidy office desk,1,0,7.76,,A_A_0ref_1_1.png,0.269,1.0,0.8572,accept,,,,,,,
+A,seedream-4-5-251128,on a tidy office desk,2,0,7.51,,A_A_0ref_1_2.png,0.2895,1.0,0.9986,accept,,,,,,,
+A,seedream-4-5-251128,by a window on a rainy day,0,0,8.43,,A_A_0ref_2_0.png,0.3084,1.0,0.8377,accept,,,,,,,
+A,seedream-4-5-251128,by a window on a rainy day,1,0,8.91,,A_A_0ref_2_1.png,0.3102,1.0,0.9902,accept,,,,,,,
+A,seedream-4-5-251128,by a window on a rainy day,2,0,6.05,,A_A_0ref_2_2.png,0.3055,1.0,0.8987,accept,,,,,,,
+A,seedream-4-5-251128,on a stone kitchen counter,0,0,6.96,,A_A_0ref_3_0.png,0.3133,1.0,0.8991,accept,,,,,,,
+A,seedream-4-5-251128,on a stone kitchen counter,1,0,6.19,,A_A_0ref_3_1.png,0.3195,1.0,0.9615,accept,,,,,,,
+A,seedream-4-5-251128,on a stone kitchen counter,2,0,6.61,,A_A_0ref_3_2.png,0.307,1.0,0.9808,accept,,,,,,,
+ref,seedream-4-5-251128,studio,0,0,7.02,,ref_A_0ref_9_0.png,,,,,,,,,,,
+B,seedream-4-5-251128,on a rustic breakfast table,0,0,10.49,,B_A_0ref_0_0.png,,,,,,0.8347,False,False,False,2,False
+B,seedream-4-5-251128,on a rustic breakfast table,0,1,11.27,,B_A_1ref_0_0.png,,,,,,0.8289,True,True,True,5,True
+B,seedream-4-5-251128,on a rustic breakfast table,1,0,7.12,,B_A_0ref_0_1.png,,,,,,0.8596,False,True,False,2,False
+B,seedream-4-5-251128,on a rustic breakfast table,1,1,17.06,,B_A_1ref_0_1.png,,,,,,0.8304,True,True,True,5,True
+B,seedream-4-5-251128,on a tidy office desk,0,0,9.13,,B_A_0ref_1_0.png,,,,,,0.858,False,False,False,1,False
+B,seedream-4-5-251128,on a tidy office desk,0,1,12.78,,B_A_1ref_1_0.png,,,,,,0.6787,True,True,True,5,True
+B,seedream-4-5-251128,on a tidy office desk,1,0,26.34,,B_A_0ref_1_1.png,,,,,,0.806,False,True,False,2,False
+B,seedream-4-5-251128,on a tidy office desk,1,1,11.02,,B_A_1ref_1_1.png,,,,,,0.7294,True,False,False,3,False
+B,seedream-4-5-251128,by a window on a rainy day,0,0,6.3,,B_A_0ref_2_0.png,,,,,,0.8543,False,True,False,2,False
+B,seedream-4-5-251128,by a window on a rainy day,0,1,10.9,,B_A_1ref_2_0.png,,,,,,0.7424,True,True,True,5,True
+B,seedream-4-5-251128,by a window on a rainy day,1,0,9.06,,B_A_0ref_2_1.png,,,,,,0.7213,False,True,False,2,False
+B,seedream-4-5-251128,by a window on a rainy day,1,1,10.71,,B_A_1ref_2_1.png,,,,,,0.7057,True,True,True,5,True
+B,seedream-4-5-251128,on a stone kitchen counter,0,0,8.59,,B_A_0ref_3_0.png,,,,,,0.8915,False,True,False,1,False
+B,seedream-4-5-251128,on a stone kitchen counter,0,1,11.28,,B_A_1ref_3_0.png,,,,,,0.8633,True,True,True,5,True
+B,seedream-4-5-251128,on a stone kitchen counter,1,0,17.11,,B_A_0ref_3_1.png,,,,,,0.8883,False,True,False,2,False
+B,seedream-4-5-251128,on a stone kitchen counter,1,1,13.32,,B_A_1ref_3_1.png,,,,,,0.7732,True,True,True,5,True

@@ -6,13 +6,30 @@ defaults:
   edit: dola-seedream-5-0-pro-260628
   video: dreamina-seedance-2-0-mini-260615
   vision: seed-2-0-pro-260328
+# Tried in order when a model is not open, paused or out of quota for this account (ModelNotOpen,
+# SetLimitExceeded, closed endpoint). Other errors are not retried on the next model.
+fallbacks:
+  image: [dola-seedream-5-0-flash-260915, dola-seedream-5-5-261028, seedream-4-5-251128]
+  edit: [dola-seedream-5-0-pro-260628, dola-seedream-5-5-261028, seedream-4-5-251128]
+  video: [dreamina-seedance-2-0-mini-260615, dreamina-seedance-2-0-260128, seedance-1-5-pro-251215]
+# Spend guard: a client refuses a call that would take its list-price total above this (USD).
+# AIGC_BYTEPLUS_MAX_USD overrides it. A model with no price here counts as unpriced_usd.
+max_usd_per_process: 5.0
+unpriced_usd: 0.05
 image_models:
   dola-seedream-5-0-flash-260915:
+    min_pixels: 921600
     output: [{max_pixels: 4624220, usd: 0.018}]
   dola-seedream-5-0-pro-260628:
+    min_pixels: 921600
     output: [{max_pixels: 2610000, usd: 0.045}, {max_pixels: 4624220, usd: 0.09}]
     free_references: 1
     usd_per_reference: 0.003
   dola-seedream-5-5-261028:
+    min_pixels: 921600
     output: [{max_pixels: 2601123, usd: 0.020}, {max_pixels: 4624220, usd: 0.035}, {max_pixels: 8294400, usd: 0.079}]
     usd_per_reference: 0.008
+  seedream-4-5-251128:
+    # The API refused smaller sizes ("image size must be at least 3686400" pixels). Price not read yet.
+    min_pixels: 3686400
+    output: []

@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-12",
+  "size": "1920x1920",
+  "A_generate": {
+    "model": "seedream-4-5-251128",
+    "images": 12,
+    "s_per_image_median": 7.635,
+    "s_per_image_max": 11.32,
+    "accepted_by_check": 12,
+    "clip_score_mean": 0.2963,
+    "palette_coverage_mean": 0.9396
+  },
+  "B_reference": {
+    "model": "seedream-4-5-251128",
+    "pairs": 8,
+    "similarity_without_reference": 0.8392,
+    "similarity_with_reference": 0.769,
+    "clip_reference_better_in": 0,
+    "judge": "Seed 2.0 Pro sees the reference and the picture side by side",
+    "same_product_without": 0,
+    "same_product_with": 7,
+    "same_handle_without": 0,
+    "same_handle_with": 7,
+    "judge_score_mean_without": 1.75,
+    "judge_score_mean_with": 4.75,
+    "s_per_image_median_without": 9.095,
+    "s_per_image_median_with": 11.274999999999999
+  },
+  "list_price_usd_total": 0,
+  "unpriced_images": 29
+}
