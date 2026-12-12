@@ -1,10 +1,12 @@
 # Evaluation report: Kumrel Kahve (sample brand)
 
-> Kumrel Kahve is a fictional sample brand. Cells marked *not measured* are empty on purpose.
+> The pipeline is in an early-stage production pilot with a coffee brand whose name is confidential. Kumrel Kahve
+> is a fictional stand-in for it: the results here were measured on the stand-in, not on the brand's data.
+> Cells marked *not measured* are empty on purpose.
 
 ## 1. Need
 
-A small e-commerce coffee brand makes campaign images by hand. It wants to send a short Turkish brief and get
+A small e-commerce coffee brand (the pilot brand) makes campaign images by hand. It wants to send a short Turkish brief and get
 back on-brand product images and a short video, with nothing published unless a person approves it.
 
 ## 2. Success criteria (set before measuring)

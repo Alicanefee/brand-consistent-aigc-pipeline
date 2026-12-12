@@ -2,7 +2,9 @@
 
 [![test](https://github.com/Alicanefee/brand-consistent-aigc-pipeline/actions/workflows/test.yml/badge.svg)](https://github.com/Alicanefee/brand-consistent-aigc-pipeline/actions/workflows/test.yml)
 
-The included configuration uses a sample (fictional) brand, Kumrel Kahve. Not yet used in production: see [Status](#status).
+**Early-stage production pilot** with a coffee brand, whose name is confidential. This repository uses a
+fictional stand-in, Kumrel Kahve, so no brand data is published here: every result below was measured on the
+stand-in. See [Status](#status).
 
 A Turkish marketing brief goes in. On-brand product images come out, checked by a vision model, approved by a
 person, watermarked and signed. Every step is logged.

@@ -1,4 +1,4 @@
-# Fictional brand. Any resemblance to a real company is unintended.
+# Fictional stand-in for the pilot brand, whose name is confidential. Any resemblance to a real company is unintended.
 brand:
   name: "Kumrel Kahve"
   trigger: "kmrl"            # rare token taught to the LoRA
