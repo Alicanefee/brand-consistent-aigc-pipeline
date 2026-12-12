@@ -63,6 +63,28 @@ Read this with care:
   place of the requested scene. CLIP similarity cannot separate the cup from its background.
 - **The design is not always right.** In the ComfyUI run the cup came out with a cream rim and no green band.
 
+### LoRA on real product photos (pilot brand)
+
+Trained on 17 real product photos of the pilot brand, used with the owner's written permission; 3 more held out for
+scoring. The photos, the brand rules, the LoRA and its pictures stay outside this repository
+([numbers](../results/lora_pilot/summary.json)). Same settings as above, 800 steps in 25 minutes on an RTX A4000.
+
+| 12 pairs, same prompt and seed | Without | With |
+|---|---|---|
+| CLIP similarity to the 3 held-out photos | 0.610 | **0.689** (better in 11 of 12) |
+| CLIP match with the prompt | **0.315** | 0.283 (better in 1 of 12) |
+| Pixels in brand colours | 0.618 | 0.601 |
+| Passed the check (incl. similarity to the product ≥ 0.74) | 0 | 2 |
+
+Read this with care:
+
+- **It learned the shape and the logo layout, not the colours.** Bags came out flat-bottomed with the logo where the
+  real one sits, but in kraft and gold rather than the brand's navy, black and light blue, and the logo text garbled.
+- The gain is smaller than with the 3D renders (0.65 → 0.83): real photos vary more, and 17 is few.
+- Prompt match drops, so the LoRA pulls pictures toward the product photos at some cost to the scene.
+- Only 3 held-out photos: the similarity number is rough.
+- Next: more photos per colour, the colour named in each caption, and a person judging the pairs.
+
 ### The check is too lenient about brand
 
 It accepted all 12 images made *without* the LoRA, where the cup is not the brand's cup. It asks whether there is

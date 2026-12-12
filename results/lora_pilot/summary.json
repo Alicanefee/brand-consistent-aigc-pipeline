@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-12",
+  "what": "SDXL LoRA trained on real product photos of the pilot brand (name confidential), used with the owner's written permission",
+  "photos": {"training": 17, "holdout": 3, "kind": "studio and lifestyle photos of the product (coffee bags), 720-1080 px"},
+  "training": {"gpu": "NVIDIA RTX A4000", "steps": 800, "rank": 16, "learning_rate": 1e-4, "batch": 1, "resolution": 1024,
+               "min_snr_gamma": 5.0, "optimizer": "8-bit Adam", "minutes": 25, "s_per_step": 1.6},
+  "evaluation": {"seeds": [1, 2, 3], "scenes": 4, "pairs": 12, "lora_scale": 0.8},
+  "similarity_to_brand": {"without_lora": 0.6096, "with_lora": 0.6893, "lora_better_in": 11},
+  "clip_score": {"without_lora": 0.315, "with_lora": 0.2834, "lora_better_in": 1},
+  "brand_score": {"without_lora": 0.8333, "with_lora": 0.8333, "lora_better_in": 0},
+  "palette_coverage": {"without_lora": 0.6178, "with_lora": 0.6009, "lora_better_in": 5},
+  "accepted_by_gate": {"without_lora": 0, "with_lora": 2, "of": 12},
+  "note": "Photos, brand rules, the LoRA and the generated pictures are kept outside this repository."
+}

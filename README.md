@@ -33,7 +33,7 @@ flowchart LR
 | Module | Code | Tested without a GPU | Run on a GPU |
 |---|---|---|---|
 | A. Image generation (diffusers, ComfyUI) | done | yes: tiny models; ComfyUI API mocked | yes: SDXL, LCM, ComfyUI; FLUX in 4-bit |
-| B. Brand LoRA | done | data preparation | yes, on 3D renders; real photos **not yet** |
+| B. Brand LoRA | done | data preparation | yes: on 3D renders, and on 17 real product photos of the pilot brand ([numbers](results/lora_pilot/summary.json)); colours not learned yet |
 | C. Image to video | done | no | yes |
 | D. VLM check | done | yes: scripted answers, tiny model | yes; agreement with a person **not yet** |
 | E. Agent loop, approval, audit log | done | yes | yes, up to human approval |
