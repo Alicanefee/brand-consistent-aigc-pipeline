@@ -1,0 +1,10 @@
+date: 2026-12-12T05:47:00Z
+machine: 4 vCPU, 15 GB memory, Ubuntu 24.04.5 LTS
+docker: 29.10.1, compose: 5.8.1
+compose: killed one of 3 workers in the middle of a job
+compose: {"jobs": 9, "seconds": 21.0, "pictures": 9, "lost": 0, "repeated_steps": 0, "queue": {"outstanding": 0, "running": 0, "dead": 0, "oldest_s": 0.0}}
+kubernetes: workers before jobs: 0
+kubernetes: {"jobs": 12, "seconds": 44.2, "pictures": 12, "lost": 0, "repeated_steps": 0, "queue": {"outstanding": 0, "running": 0, "dead": 0, "oldest_s": 0.0}}
+kubernetes: most workers at once: 3
+kubernetes: workers 61 s after the jobs were sent: 0
+RESULT: passed

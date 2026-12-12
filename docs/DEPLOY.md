@@ -4,6 +4,7 @@
 |---|---|
 | API + Redis + three workers in Docker Compose | Run in CI on every push, with mock models; one worker is killed in the middle of a job |
 | Kubernetes with autoscaling | Run in CI on a throw-away cluster with mock models: 0 -> 3 -> 0 workers |
+| Both, on Google Cloud | Run on Google Cloud Shell (4 vCPU, 15 GB) on 2026-12-12 with mock models: Compose 9 of 9 jobs with a worker killed; Kubernetes + KEDA 12 of 12 jobs, 0 -> 3 -> 0 workers. A temporary machine, not a deployment. [Log](../results/cloudshell/log.txt), `scripts/cloudshell_test.sh` |
 | Google Cloud (Terraform, GKE with L4 GPUs) | Validated and rendered in CI. **Never applied**: it costs money |
 | One real GPU (T4) | 3 jobs; one worker killed in the middle of a job; nothing lost. See [REPORT.md](REPORT.md#queue-with-real-models) |
 | Several GPUs at once | **Not run** |

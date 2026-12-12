@@ -41,7 +41,7 @@ flowchart LR
 | F. Benchmark | done | yes: tiny model | yes: T4 and L4. A100 **not yet** |
 | G. Watermark, C2PA | done | yes | not needed |
 | H. Queue, workers, API keys, JSON logs | done | yes: real Redis in CI | yes: one T4, 3 jobs, one worker killed |
-| I. Docker Compose, Kubernetes autoscaling | done | yes: run in CI with mock models | **not yet** |
+| I. Docker Compose, Kubernetes autoscaling | done | yes: in CI and on Google Cloud Shell, mock models | **not yet** |
 | J. Google Cloud (Terraform) | done | validated only, never applied | **not yet** |
 | BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | not needed; **no live call yet** |
 
