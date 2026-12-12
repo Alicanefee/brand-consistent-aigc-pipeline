@@ -41,11 +41,11 @@ flowchart LR
 | F. Benchmark | done | yes: tiny model | yes: T4, L4 and RTX A4000. A100 **not yet** |
 | G. Watermark, C2PA | done | yes | not needed |
 | H. Queue, workers, API keys, JSON logs | done | yes: real Redis in CI | yes: one T4, 3 jobs, one worker killed; RunPod A4000, 4 jobs sent from outside |
-| I. Docker Compose, Kubernetes autoscaling | done | yes: in CI and on Google Cloud Shell, mock models | **not yet** |
+| I. Docker Compose, Kubernetes autoscaling | done | yes: in CI and on a Google Cloud machine, mock models | **not yet** |
 | J. Google Cloud (Terraform) | done | validated only, never applied | **not yet** |
-| K. Run on a rented GPU, CDN in front | done | public-asset route tested | yes: one-hour RunPod trial behind Cloudflare, see [results/runpod](results/runpod/README.md); stopped afterwards |
+| K. Run on a rented GPU, CDN in front | done | public-asset route tested | yes: RunPod (2 x RTX A4000) behind Cloudflare, see [results/runpod](results/runpod/README.md) |
 | L. Other serving: Ray Serve, vLLM, Triton, KServe, TensorRT | done | KServe on kind in CI, Ray Serve with mock replicas | yes: 2 x RTX PRO 4000 on RunPod, see [results/serving](results/serving/README.md); KServe on a GPU cluster **not yet** |
-| BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | **live** ([results](results/byteplus/README.md)): Seedream 4.5 pictures 12/12 through the gate, reference photo kept the product in 7/8 (0/8 without), whole service with 2 workers 4/4; Seed checker. Seedance video **not run** (needs a 30 USD plan) |
+| BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | **live** ([results](results/byteplus/README.md)): Seedream 4.5 pictures 12/12 through the gate, reference photo kept the product in 7/8 (0/8 without), whole service with 2 workers 4/4; Seed checker. Seedance video **not run yet** |
 
 ## Measured
 

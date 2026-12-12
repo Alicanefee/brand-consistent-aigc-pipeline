@@ -4,9 +4,9 @@ The same pipeline can run on ByteDance models instead of a self-hosted GPU. Only
 checker change; the state machine, human approval, audit log, watermark and C2PA stay the same.
 
 > **Status:** live on 2026-12-12 ([results](../results/byteplus/README.md)): Seedream 4.5 pictures, reference-photo
-> product consistency, Seed 2.0 Pro checking, and the whole queue with 2 workers. Seedream 5.x was paused by the
-> account's free mode, so the generator fell back to 4.5 by itself. **Seedance video has not run** (needs a 30 USD
-> prepaid plan); its code is tested against a fake server only.
+> product consistency, Seed 2.0 Pro checking, and the whole queue with 2 workers. Seedream 5.x returned
+> `SetLimitExceeded`, so the generator fell back to 4.5 by itself. **Seedance video has not run** against the live
+> service; its code is tested against a fake server only.
 >
 > Production behaviour in `src/aigc/byteplus.py`: model fallback (`fallbacks` in `configs/byteplus.yaml`) on
 > ModelNotOpen / SetLimitExceeded / closed endpoint, size raised to each model's minimum and scaled back, a spend
@@ -70,10 +70,10 @@ python scripts/run_brief.py "..." --by "Ad Soyad" --backend byteplus       # the
   The documented ways are authorised real-person assets or preset characters, used as `asset://<id>`. The
   reference does not say clearly whether this covers first frames, so this repo only sends product images.
 
-## Next: people, not just products
+## BytePlus-only version
 
-A companion project, `pre-shoot-lookbook` (private for now), uses this client to keep a person and
-change what they wear, so that an art director can shortlist looks before the talent arrives.
+[byteplus-aigc-studio](https://github.com/Alicanefee/byteplus-aigc-studio) runs this pipeline with no GPU at all
+(Seed also does the checking) and adds a pre-shoot lookbook that keeps a person and changes what they wear.
 
 Sources: [image API](https://docs.byteplus.com/docs/en/modelark/image-generation-api.md),
 [video API](https://docs.byteplus.com/docs/en/modelark/create-video-generation-task-api.md),

@@ -4,11 +4,11 @@
 |---|---|
 | API + Redis + three workers in Docker Compose | Run in CI on every push, with mock models; one worker is killed in the middle of a job |
 | Kubernetes with autoscaling | Run in CI on a throw-away cluster with mock models: 0 -> 3 -> 0 workers |
-| Both, on Google Cloud | Run on Google Cloud Shell (4 vCPU, 15 GB) on 2026-12-12 with mock models: Compose 9 of 9 jobs with a worker killed; Kubernetes + KEDA 12 of 12 jobs, 0 -> 3 -> 0 workers. A temporary machine, not a deployment. [Log](../results/cloudshell/log.txt), `scripts/cloudshell_test.sh` |
-| Google Cloud (Terraform, GKE with L4 GPUs) | Validated and rendered in CI. **Never applied**: it costs money |
+| Both, on Google Cloud | Run on a Google Cloud machine (4 vCPU, 15 GB) on 2026-12-12 with mock models: Compose 9 of 9 jobs with a worker killed; Kubernetes + KEDA 12 of 12 jobs, 0 -> 3 -> 0 workers. A temporary machine, not a deployment. [Log](../results/cloudshell/log.txt), `scripts/cloudshell_test.sh` |
+| Google Cloud (Terraform, GKE with L4 GPUs) | Validated and rendered in CI. **Not applied yet** |
 | One real GPU (T4) | 3 jobs; one worker killed in the middle of a job; nothing lost. See [REPORT.md](REPORT.md#queue-with-real-models) |
-| A rented GPU machine, open to the internet | One-hour trial on RunPod (2 x RTX A4000) on 2026-12-12: `scripts/serve_gpu.sh`, 4 jobs sent from a laptop through the public address, 0 lost; Cloudflare tunnel in front, exported pictures cached at the edge (`HIT`). Stopped after the trial. [Results](../results/runpod/README.md) |
-| Several GPUs at once | Run on RunPod (2 x RTX PRO 4000) on 2026-12-12: Redis queue 2.00x faster on 2 GPUs, a killed worker lost nothing; Ray Serve 1.93x, a killed replica lost 1 of 8 requests without a retry. Also vLLM, Triton, KServe. Stopped afterwards. [Results](../results/serving/README.md) |
+| A rented GPU machine, open to the internet | RunPod (2 x RTX A4000) on 2026-12-12: `scripts/serve_gpu.sh`, 4 jobs sent from a laptop through the public address, 0 lost; Cloudflare tunnel in front, exported pictures cached at the edge (`HIT`). [Results](../results/runpod/README.md) |
+| Several GPUs at once | Run on RunPod (2 x RTX PRO 4000) on 2026-12-12: Redis queue 2.00x faster on 2 GPUs, a killed worker lost nothing; Ray Serve 1.93x, a killed replica lost 1 of 8 requests without a retry. Also vLLM, Triton, KServe. [Results](../results/serving/README.md) |
 | KServe | Predictor and InferenceService run in CI on kind (mock model); the GPU InferenceService is checked against the CRD, **not deployed** |
 | BytePlus, no GPU | Live on 2026-12-12 ([results](../results/byteplus/README.md)): queue + 2 workers with Seedream 4.5 and Seed, 4 of 4 jobs to approval, one exported with watermark and C2PA (Redis was in-process fakeredis). Seedance video **not run** |
 
@@ -71,7 +71,7 @@ Logs are one JSON object per line with run id, worker and request id. Brief text
 
 ## Not done yet
 
-A standing deployment (the RunPod trial was stopped), personal login (SSO), Redis with a replica, object storage instead of a shared disk,
+A standing deployment, personal login (SSO), Redis with a replica, object storage instead of a shared disk,
 load tests on real GPUs.
 
 ## Build or buy?

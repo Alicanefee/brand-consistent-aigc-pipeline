@@ -122,7 +122,7 @@ at least 16 GB of main memory per worker.
 
 ### On a rented GPU, behind a CDN
 
-A one-hour trial on RunPod (2 x RTX A4000, 16 GB), stopped afterwards ([results](../results/runpod/README.md)).
+RunPod, 2 x RTX A4000, 16 GB ([results](../results/runpod/README.md)).
 GPU 0 served jobs sent from a laptop through the public address: 4 of 4 exported, 0 lost, 339 s including the first model
 load. GPU 1 ran the speed and quality scripts at the same time. On the A4000 the fast settings keep their quality as on the
 T4: LCM 4 steps is 3.9x faster than 30 steps (2.91 s against 11.33 s), all 12 pictures pass the check, similarity to the

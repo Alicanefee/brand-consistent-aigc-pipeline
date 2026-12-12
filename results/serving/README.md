@@ -64,4 +64,4 @@ compiled UNet.
 - Hugging Face rate-limited anonymous downloads (HTTP 429) once; that run was repeated.
 - A first Ray kill run fired after the jobs had finished; it was repeated with the kill while jobs were queued.
 
-Cost: 0.87 USD for the two-GPU session (2 x 0.57 USD/h) and 0.10 USD for the TensorRT re-run on one GPU.
+Price: 0.57 USD/h per GPU (RunPod, read 2026-12-12).

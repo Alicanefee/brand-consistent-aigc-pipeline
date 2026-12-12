@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The whole service on one Google Cloud Shell machine, with mock models (no GPU, no billing account needed):
+# The whole service on one Google Cloud Shell machine, with mock models (no GPU):
 #   1. Docker Compose: API + Redis + 3 workers; one worker is killed in the middle of a job
 #   2. Kubernetes (kind) + KEDA: workers must scale 0 -> 3 -> 0 with the queue
 # Run:  bash scripts/cloudshell_test.sh      Results: results/cloudshell/

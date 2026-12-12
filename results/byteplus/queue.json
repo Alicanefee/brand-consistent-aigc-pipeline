@@ -39,5 +39,5 @@
     "oldest_s": 0.0
   },
   "spend_counted_usd": 0.2,
-  "note": "Seedream 4.5 has no list price in configs/byteplus.yaml; the spend guard counted 0.05 USD per image. The account was in Free Credits Only Mode."
+  "note": "Seedream 4.5 has no list price in configs/byteplus.yaml; the spend guard counted 0.05 USD per picture."
 }

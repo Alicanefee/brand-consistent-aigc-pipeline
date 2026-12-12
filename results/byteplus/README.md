@@ -23,17 +23,15 @@ speed and whether the answers can be trusted on easy cases. Script: [scripts/see
 - With its reasoning on, Seed was right every time but took ~18 s per image. Turning reasoning off made it about
   **5x faster**, and it then missed the cup in 0–3 of 16 images (the drawn cup is crude). Sales text was spotted
   every time either way. So the pipeline keeps the model's default; `SeedInspector(thinking=False)` is the fast option.
-- No request failed at 8 at once (the account limit was not reached).
+- No request failed at 8 at once.
 - For comparison, on a rented GPU Qwen2.5-VL-7B took 2.5–3.7 s per image and vLLM reached 187 images/min at 8 at
   once ([serving results](../serving/README.md)). Those were generated images, these are drawings: compare speed,
   not accuracy.
-- Cost: **0 USD**. The account is in "Free Credits Only Mode", which uses only the free token allowance and pauses
-  the model instead of billing.
 
 ## Seedream: images, same product, the whole service
 
-The account's Seedream 5.0 Flash, 5.0 Pro and 5.5 were activated but paused by its Free Credits Only Mode
-(`SetLimitExceeded`); **Seedream 4.5** (`seedream-4-5-251128`) answered, so these runs use it. It needs at least
+Seedream 5.0 Flash, 5.0 Pro and 5.5 returned `SetLimitExceeded` during these runs; **Seedream 4.5**
+(`seedream-4-5-251128`) answered, so these runs use it. It needs at least
 3,686,400 pixels, so pictures are made at 1920 x 1920 and scaled to the size the pipeline asked for.
 
 **Pictures and the gate** ([scripts/seedream_eval.py](../../scripts/seedream_eval.py), the 4 scenes of the SDXL
@@ -74,10 +72,10 @@ no GPU. Redis was fakeredis in the same process (no Redis server on the test mac
 - The generator skipped the paused Seedream 5.0 Flash and 5.5 by itself and used 4.5.
 - One run was approved and exported with the invisible watermark and C2PA; all audit logs verified.
 
-## Not run, and why
+## Not run yet
 
 | Part | State |
 |---|---|
-| Seedream 5.0 / 5.5 | Activated, paused by the account's Free Credits Only Mode. The code falls back to the next model in `configs/byteplus.yaml`. |
-| Seedance (video) | **Not activated**: BytePlus asks for a prepaid plan of at least 30 USD for any video model. `SeedanceAnimator` is written and tested against a fake server: it falls back across models and saves the task id first, so a restarted worker picks the task up instead of paying twice. |
-| Cost | Seedream 4.5 has no list price in the config yet. Everything here ran on the account's free allowance; the spend guard counted unpriced images at 0.05 USD. |
+| Seedream 5.0 / 5.5 | Returned `SetLimitExceeded`; the code falls back to the next model in `configs/byteplus.yaml`. |
+| Seedance (video) | Not yet run against the live service. `SeedanceAnimator` is written and tested against a fake server: it falls back across models and saves the task id first, so a restarted worker picks the task up instead of paying twice. |
+| Seedream 4.5 price | Not in `configs/byteplus.yaml` yet; the spend guard counts unpriced pictures at 0.05 USD. |

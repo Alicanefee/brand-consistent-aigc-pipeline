@@ -1,6 +1,6 @@
-# RunPod trial, 2026-12-12
+# RunPod, 2026-12-12
 
-A trial of the service on a rented GPU machine, opened at about 06:05 UTC and stopped at about 06:54 UTC.
+The service on a rented GPU machine, 06:05–06:54 UTC.
 Nothing here was measured on the pilot brand: the brief and brand rules are the Kumrel Kahve stand-in.
 
 | | |
@@ -8,7 +8,7 @@ Nothing here was measured on the pilot brand: the brief and brand rules are the 
 | Machine | RunPod pod, 2 x NVIDIA RTX A4000 (16 GB each), image `runpod/pytorch:3.1.0-cu1320-torch280-ubuntu2404` |
 | Price | 0.51 USD/hour for the pod, read from the RunPod console |
 | Started with | `scripts/serve_gpu.sh start`: Redis, the API on port 8000 with role keys, one worker on GPU 0 |
-| Public addresses | RunPod's HTTPS proxy, a Cloudflare quick tunnel, and a named Cloudflare tunnel on the user's own domain |
+| Public addresses | RunPod's HTTPS proxy, a Cloudflare quick tunnel, and a named Cloudflare tunnel on a custom domain |
 
 ## Jobs sent from outside
 
@@ -68,8 +68,3 @@ GPU 1 ran the benchmarks while GPU 0 served jobs.
   token was put on the rented machine.
 - The per-picture quality rows and the pictures were not copied off the pod before it was stopped; only the summary
   above was kept.
-
-## Stopped
-
-The pod was stopped at about 06:54 UTC. The RunPod balance went from 15.19 to 14.83 USD: **0.36 USD** for the trial,
-including the earlier install. The Cloudflare tunnel and its DNS name still exist but point at nothing.
