@@ -24,7 +24,9 @@ CMD ["uvicorn", "aigc.api:app", "--host", "0.0.0.0", "--port", "8000"]
 FROM api AS kserve
 # the generator as a KServe predictor; AIGC_BACKEND=mock here (CI), a GPU image would use diffusers
 USER root
+WORKDIR /app
 RUN pip install --no-cache-dir -e ".[kserve]"
+WORKDIR /data
 USER app
 EXPOSE 8080
 CMD ["python", "-m", "aigc.kserve_model"]
