@@ -24,6 +24,8 @@ def main() -> None:
     ap.add_argument("--jobs-per-gpu", type=int, default=4)
     ap.add_argument("--fake", type=float, default=0, help="mock replicas that sleep this long (no GPU)")
     ap.add_argument("--replicas", type=int, default=0, help="default: number of GPUs")
+    ap.add_argument("--kill-after", type=float, default=0, help="seconds into the kill run (default: about 1.5 jobs)")
+    ap.add_argument("--only-kill", action="store_true", help="skip the scaling runs")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     import ray
@@ -75,14 +77,16 @@ def main() -> None:
         print(json.dumps(out), flush=True)
         return out
 
-    one_r = run(1, a.jobs_per_gpu)
-    all_r = run(n, a.jobs_per_gpu * n)
-    result["runs"] += [one_r, all_r]
-    result["speed_up"] = round(all_r["jobs_per_min"] / one_r["jobs_per_min"], 2)
-    # a replica killed while requests are in flight: Ray restarts it, but its requests fail unless retried
-    kill = a.fake / 2 if a.fake else 25.0
-    result["runs"].append(run(n, 2 * n, kill_after=kill))
-    result["runs"].append(run(n, 2 * n, kill_after=kill, retries=1))
+    if not a.only_kill:
+        one_r = run(1, a.jobs_per_gpu)
+        all_r = run(n, a.jobs_per_gpu * n)
+        result["runs"] += [one_r, all_r]
+        result["speed_up"] = round(all_r["jobs_per_min"] / one_r["jobs_per_min"], 2)
+    # a replica killed while requests are in flight: Ray restarts it, but its requests fail unless retried.
+    # Several jobs per replica, so the kill lands while work is queued and running.
+    kill = a.kill_after or (a.fake / 2 if a.fake else 10.0)
+    result["runs"].append(run(n, 4 * n, kill_after=kill))
+    result["runs"].append(run(n, 4 * n, kill_after=kill, retries=1))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(result, indent=2), encoding="utf-8")
     serve.shutdown()

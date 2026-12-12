@@ -126,7 +126,7 @@ jobs:
           import json
           r = json.load(open("ray.json"))["runs"]
           assert r[0]["lost"] == r[1]["lost"] == 0, r
-          assert r[2]["killed_pid"] and r[3]["lost"] == 0, r   # with one retry nothing is lost
+          assert r[2]["killed_pid"] and r[2]["lost"] > 0 and r[3]["lost"] == 0, r   # with one retry nothing is lost
           print("no retry: lost", r[2]["lost"], "of", r[2]["jobs"], "| one retry: lost", r[3]["lost"])
           P
       - uses: helm/kind-action@v1
