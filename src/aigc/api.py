@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 import uuid
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, PlainTextResponse
@@ -206,6 +208,25 @@ def create_app(orchestrator: Orchestrator | None = None, queue=None, keys: str |
         if "image" not in s:
             raise HTTPException(404, "no image yet")
         return FileResponse(orch().runs_dir / run_id / s["image"])
+
+    # ---- public assets, for a CDN -----------------------------------------------
+    @app.get("/assets/{name}")
+    def asset(name: str):
+        """An exported picture: approved, watermarked and signed. No key, so a CDN can cache it.
+
+        Only exported runs are served; anything else is a 404, never a picture that is not approved yet.
+        An export never changes, so it may be cached for a year."""
+        run_id = name.removesuffix(".png")
+        if not name.endswith(".png") or not re.fullmatch(r"[0-9a-f]{12}", run_id):
+            raise HTTPException(404)
+        try:
+            s = orch().status(run_id)
+        except Exception:
+            raise HTTPException(404)
+        if s["state"] != "EXPORTED" or not Path(s["export"]).is_file():
+            raise HTTPException(404)
+        return FileResponse(s["export"], media_type="image/png",
+                            headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
     @app.post("/runs/{run_id}/generate")
     def generate(run_id: str, _: Caller | None = Depends(caller)):

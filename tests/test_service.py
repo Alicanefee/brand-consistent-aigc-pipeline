@@ -194,12 +194,30 @@ def test_keys_are_required_and_roles_hold(web):
 
 def test_every_route_needs_a_key(web):
     c, _, _ = web
-    open_routes = {"/healthz", "/readyz", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
+    open_routes = {"/healthz", "/readyz", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc", "/assets/{name}"}
     for path, methods in c.get("/openapi.json").json()["paths"].items():
         for method in methods:
             if path not in open_routes:
                 r = c.request(method, path.replace("{run_id}", "0" * 12), json={})
                 assert r.status_code == 401, (method, path)
+
+
+def test_only_exported_pictures_are_public_and_cacheable(web):
+    pytest.importorskip("c2pa")
+    pytest.importorskip("imwatermark")
+    c, q, o = web
+    run = c.post("/jobs", json={"brief": BRIEF}, headers=head("b")).json()["run_id"]
+    assert c.get(f"/assets/{run}.png").status_code == 404  # not made yet
+    Worker(q, o, "w1").handle(q.take("w1", 10))
+    assert c.get(f"/assets/{run}.png").status_code == 404  # made, not approved
+    c.post(f"/runs/{run}/decision", json={"decision": "approve"}, headers=head("a"))
+    assert c.get(f"/assets/{run}.png").status_code == 404  # approved, not exported
+    c.post(f"/runs/{run}/export", headers=head("a"))
+    r = c.get(f"/assets/{run}.png")  # no key
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+    assert "immutable" in r.headers["cache-control"] and r.content[:4] == b"\x89PNG"
+    for bad in ["x.png", f"{run}.jpg", f"../{run}.png", "0" * 12 + ".png"]:
+        assert c.get(f"/assets/{bad}").status_code == 404
 
 
 def test_blocked_brief_is_not_queued(web):
