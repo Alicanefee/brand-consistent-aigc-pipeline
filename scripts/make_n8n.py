@@ -1,10 +1,22 @@
-"""Writes n8n/aigc_pipeline.json. n8n drives the steps; the Python state machine enforces the rules."""
+"""Writes n8n/aigc_pipeline.json. n8n drives the steps; the Python state machine enforces the rules.
+
+    python scripts/make_n8n.py                                   # API at host.docker.internal:8000
+    python scripts/make_n8n.py --api http://127.0.0.1:8000 --out /tmp/flow.json
+
+Every HTTP step sends X-API-Key from an n8n "Header Auth" credential named "AIGC API key".
+Give it a key with the `service` role: n8n then passes on the approver's name from the form.
+"""
+import argparse
 import json
 import uuid
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "n8n" / "aigc_pipeline.json"
-API = "http://host.docker.internal:8000"
+ap = argparse.ArgumentParser()
+ap.add_argument("--api", default="http://host.docker.internal:8000")
+ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "n8n" / "aigc_pipeline.json")
+args = ap.parse_args()
+OUT, API = args.out, args.api.rstrip("/")
+KEY = {"httpHeaderAuth": {"id": "aigcApiKey0001", "name": "AIGC API key"}}
 nodes, links = [], {}
 
 
@@ -22,10 +34,11 @@ def link(source, target, branch=0):
 
 
 def call(name, x, y, path, body=None):
-    params = {"method": "POST", "url": f"={API}{path}", "options": {"timeout": 900000}}
+    params = {"method": "POST", "url": f"={API}{path}", "authentication": "genericCredentialType",
+              "genericAuthType": "httpHeaderAuth", "options": {"timeout": 900000}}
     if body:
         params |= {"sendBody": True, "specifyBody": "json", "jsonBody": body}
-    add(name, "httpRequest", 4.2, x, y, params)
+    add(name, "httpRequest", 4.2, x, y, params, credentials=KEY)
 
 
 def is_state(name, x, y, state):

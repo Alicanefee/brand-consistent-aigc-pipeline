@@ -30,12 +30,20 @@
       "parameters": {
         "method": "POST",
         "url": "=http://host.docker.internal:8000/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "options": {
           "timeout": 900000
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ brief: $json.body.brief, requested_by: $json.body.requested_by || 'n8n' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aigcApiKey0001",
+          "name": "AIGC API key"
+        }
       }
     },
     {
@@ -83,8 +91,16 @@
       "parameters": {
         "method": "POST",
         "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "options": {
           "timeout": 900000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aigcApiKey0001",
+          "name": "AIGC API key"
         }
       }
     },
@@ -133,8 +149,16 @@
       "parameters": {
         "method": "POST",
         "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "options": {
           "timeout": 900000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aigcApiKey0001",
+          "name": "AIGC API key"
         }
       }
     },
@@ -183,8 +207,16 @@
       "parameters": {
         "method": "POST",
         "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/revise",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "options": {
           "timeout": 900000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aigcApiKey0001",
+          "name": "AIGC API key"
         }
       }
     },
@@ -314,12 +346,20 @@
       "parameters": {
         "method": "POST",
         "url": "=http://host.docker.internal:8000/runs/{{ $('Prepare approval').item.json.run_id }}/decision",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "options": {
           "timeout": 900000
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ decision: $json['Karar'], by: $json['Ad Soyad'], note: $json['Not'] || '' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aigcApiKey0001",
+          "name": "AIGC API key"
+        }
       }
     },
     {
@@ -367,8 +407,16 @@
       "parameters": {
         "method": "POST",
         "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/export",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "options": {
           "timeout": 900000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aigcApiKey0001",
+          "name": "AIGC API key"
         }
       }
     },

@@ -37,7 +37,7 @@ flowchart LR
 | C. Image to video | done | no | yes |
 | D. VLM check | done | yes: scripted answers, tiny model | yes; agreement with a person **not yet** |
 | E. Agent loop, approval, audit log | done | yes | yes, up to human approval |
-| E. n8n workflow | done | links only; not imported into n8n yet | **not yet** |
+| E. n8n workflow | done | imported into n8n 1.123 and run with mock models: approve, request changes, reject ([results](results/n8n/README.md)) | **not yet** with real models |
 | F. Benchmark | done | yes: tiny model | yes: T4, L4 and RTX A4000. A100 **not yet** |
 | G. Watermark, C2PA | done | yes | not needed |
 | H. Queue, workers, API keys, JSON logs | done | yes: real Redis in CI | yes: one T4, 3 jobs, one worker killed; RunPod A4000, 4 jobs sent from outside |
@@ -88,7 +88,7 @@ In Google Colab with a GPU, in this order: `01_generate`, `02_lora_train`, `04_v
 `03_img2vid`, all in [notebooks/](notebooks/).
 
 **n8n:** start the API with `uvicorn aigc.api:app`, import [n8n/aigc_pipeline.json](n8n/aigc_pipeline.json), then
-POST `{"brief": "...", "requested_by": "..."}` to the webhook. n8n calls the pipeline API, and the pipeline
+POST `{"brief": "...", "requested_by": "..."}` to the webhook. Steps and a run log: [results/n8n](results/n8n/README.md). n8n calls the pipeline API, and the pipeline
 calls ComfyUI, so the rules hold whichever one drives.
 
 ## Where things are
