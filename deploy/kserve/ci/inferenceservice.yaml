@@ -1,0 +1,23 @@
+# KServe in Standard (plain Deployment) mode, mock generator, no GPU: what CI deploys on kind.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: aigc-sdxl
+  namespace: aigc-kserve
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 1
+    containers:
+      - name: kserve-container
+        image: aigc-kserve:ci
+        imagePullPolicy: IfNotPresent
+        env:
+          - {name: AIGC_BACKEND, value: mock}
+        ports:
+          - {containerPort: 8080, protocol: TCP}
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {memory: 1Gi}

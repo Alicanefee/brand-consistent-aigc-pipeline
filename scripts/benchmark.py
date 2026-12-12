@@ -41,6 +41,13 @@ def cases() -> dict[str, list[dict]]:
             dict(BASE, label="SDXL + LCM, 8 steps", kind="sdxl-lcm", steps=8, cfg=1.5),
             dict(BASE, label="SDXL + LCM, 4 steps, batch 4", kind="sdxl-lcm", steps=4, cfg=1.5, batch=4),
         ],
+        "trt": [  # float16 on both sides, so only the compiler differs
+            dict(BASE, label="SDXL float16", dtype="float16"),
+            dict(BASE, label="SDXL float16, TensorRT UNet", dtype="float16", trt=True),
+            dict(BASE, label="SDXL + LCM, 4 steps, float16", kind="sdxl-lcm", steps=4, cfg=1.5, dtype="float16"),
+            dict(BASE, label="SDXL + LCM, 4 steps, float16, TensorRT UNet", kind="sdxl-lcm", steps=4, cfg=1.5,
+                 dtype="float16", trt=True),
+        ],
         "flux": [
             dict(BASE, label="FLUX.1-schnell, 4 steps", kind="flux-schnell", steps=4, cfg=0.0),
             dict(BASE, label="FLUX.1-schnell, 4 steps, 768px", kind="flux-schnell", steps=4, cfg=0.0, size=768),
@@ -67,7 +74,13 @@ def run_one(case: dict, runs: int, seed: int, save: Path | None) -> dict:
     try:
         t = time.perf_counter()
         g = DiffusersGenerator(case["kind"], model_id=case.get("model_id"), attention=case.get("attention", "sdpa"),
-                               compile_=case.get("compile_", False))
+                               compile_=case.get("compile_", False), dtype=case.get("dtype"))
+        if case.get("trt"):  # UNet compiled to a TensorRT engine by Torch-TensorRT, on the first call
+            import torch_tensorrt  # noqa: F401  (registers the backend)
+            g.pipe.unet = torch.compile(g.pipe.unet, backend="torch_tensorrt", dynamic=False,
+                                        options={"enabled_precisions": {torch.float16}, "truncate_double": True,
+                                                 "min_block_size": 1})
+            row["torch_tensorrt"] = torch_tensorrt.__version__
         sync()
         row |= dict(load_s=round(time.perf_counter() - t, 1), dtype=g.dtype,
                     offload=hasattr(g.pipe, "_all_hooks") and bool(g.pipe._all_hooks))
@@ -131,7 +144,7 @@ def main() -> None:
         result = json.loads(found[-1]) if found else {
             "status": f"process died (exit {done.returncode}{', probably out of RAM' if done.returncode == -9 else ''})"}
         row = dict(date=datetime.now(timezone.utc).date().isoformat(), label=c["label"], kind=c["kind"],
-                   attention=c.get("attention", "sdpa"), compiled=c.get("compile_", False), size=c["size"],
+                   attention=c.get("attention", "sdpa"), compiled="tensorrt" if c.get("trt") else c.get("compile_", False), size=c["size"],
                    steps=c["steps"], batch=c["batch"], seed=a.seed, runs=a.runs, **result)
         if "gpu" not in row:
             import torch

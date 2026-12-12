@@ -96,6 +96,44 @@ class QwenInspector(LocalScores):
                            {"role": "user", "content": [{"type": "text", "text": user}]}])
 
 
+class VllmInspector(LocalScores):
+    """Qwen2.5-VL served by vLLM (OpenAI-compatible API); CLIP and NSFW stay local.
+
+        vllm serve Qwen/Qwen2.5-VL-7B-Instruct --max-model-len 8192 --limit-mm-per-prompt '{"image": 1}'
+
+    vLLM batches requests from many callers on one GPU, so several workers can share one checker.
+    """
+
+    def __init__(self, url: str | None = None, model: str = VLM_ID, timeout: float = 300, **kw):
+        import os
+        super().__init__(**kw)
+        self.url = (url or os.environ.get("VLLM_URL", "http://127.0.0.1:8001")).rstrip("/")
+        self.model, self.timeout, self.name = model, timeout, f"vllm:{model}"
+
+    def _post(self, messages: list[dict], max_tokens: int = 400) -> str:
+        import json
+        import urllib.request
+        body = json.dumps({"model": self.model, "messages": messages, "max_tokens": max_tokens,
+                           "temperature": 0}).encode()
+        req = urllib.request.Request(self.url + "/v1/chat/completions", body, {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            return json.loads(r.read())["choices"][0]["message"]["content"]
+
+    def ask(self, image: Image.Image, question: str) -> str:
+        import base64
+        import io
+        image = image.convert("RGB").copy()
+        image.thumbnail((768, 768))  # same size as QwenInspector, so the answers can be compared
+        buf = io.BytesIO()
+        image.save(buf, "JPEG", quality=92)
+        data = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+        return self._post([{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": data}}, {"type": "text", "text": question}]}])
+
+    def complete(self, system: str, user: str) -> str:
+        return self._post([{"role": "system", "content": system}, {"role": "user", "content": user}])
+
+
 @lru_cache(maxsize=1)
 def _clip_vision(clip_id: str):
     from transformers import CLIPImageProcessor, CLIPVisionModelWithProjection

@@ -1,0 +1,35 @@
+# The real generator on one NVIDIA GPU, scaled 1..4 by KServe on request load.
+# Written and checked against the CRD schema in CI (dry run); not deployed on a GPU cluster yet.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: aigc-sdxl
+  namespace: aigc-kserve
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+    serving.kserve.io/autoscalerClass: hpa
+    serving.kserve.io/metric: cpu
+    serving.kserve.io/targetUtilizationPercentage: "80"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 4
+    containers:
+      - name: kserve-container
+        image: REGION-docker.pkg.dev/PROJECT/aigc/aigc-kserve-gpu:latest
+        env:
+          - {name: AIGC_BACKEND, value: diffusers}
+          - {name: AIGC_KIND, value: sdxl-lcm}
+          - {name: HF_HOME, value: /models}
+        ports:
+          - {containerPort: 8080, protocol: TCP}
+        resources:
+          requests: {cpu: "4", memory: 24Gi, nvidia.com/gpu: "1"}
+          limits: {memory: 32Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+          - {name: models, mountPath: /models}
+    volumes:
+      - name: models
+        emptyDir: {sizeLimit: 40Gi}
+    tolerations:
+      - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}

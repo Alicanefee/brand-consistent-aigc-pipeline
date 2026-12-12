@@ -111,6 +111,46 @@ jobs:
       - run: kubectl -n aigc get all,scaledobject; kubectl -n aigc describe pods | tail -60; kubectl -n keda logs deploy/keda-operator --tail 30
         if: failure()
 
+  serving:
+    # KServe (Standard mode) on a kind cluster, and Ray Serve on this machine; mock models, no GPU
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -e ".[api,ray]"
+      - name: Ray Serve, 2 mock replicas, one killed mid-request
+        run: |
+          python scripts/ray_bench.py --fake 2 --replicas 2 --jobs-per-gpu 4 --out ray.json
+          python - <<'P'
+          import json
+          r = json.load(open("ray.json"))["runs"]
+          assert r[0]["lost"] == r[1]["lost"] == 0, r
+          assert r[2]["killed_pid"] and r[3]["lost"] == 0, r   # with one retry nothing is lost
+          print("no retry: lost", r[2]["lost"], "of", r[2]["jobs"], "| one retry: lost", r[3]["lost"])
+          P
+      - uses: helm/kind-action@v1
+        with: {cluster_name: kserve}
+      - run: |
+          docker build -f docker/Dockerfile --target kserve -t aigc-kserve:ci .
+          kind load docker-image aigc-kserve:ci --name kserve
+      - name: Install KServe v0.21.0 (Standard mode, with cert-manager)
+        run: curl -fsSL https://raw.githubusercontent.com/kserve/kserve/v0.21.0/hack/setup/quick-install/kserve-standard-mode-full-install-helm.sh | bash
+      - name: Deploy and call the predictor
+        run: |
+          kubectl create namespace aigc-kserve
+          kubectl apply -f deploy/kserve/ci/inferenceservice.yaml
+          kubectl apply --dry-run=server -f deploy/kserve/gpu/inferenceservice.yaml
+          kubectl -n aigc-kserve wait isvc/aigc-sdxl --for=condition=Ready --timeout=300s
+          kubectl -n aigc-kserve get isvc,deploy,svc
+          kubectl -n aigc-kserve port-forward svc/aigc-sdxl-predictor 8080:80 >/dev/null & sleep 4
+          curl -fsS localhost:8080/v1/models/aigc-sdxl
+          curl -fsS -X POST localhost:8080/v1/models/aigc-sdxl:predict -H 'Content-Type: application/json' \
+            -d '{"instances": [{"prompt": "a cup", "seed": 7, "width": 128, "height": 128}]}' > out.json
+          python -c "import json; p = json.load(open('out.json'))['predictions'][0]; assert p['seed'] == 7 and p['image_png_b64']; print('prediction ok')"
+      - run: kubectl get pods -A; kubectl -n aigc-kserve describe isvc,pods | tail -80; kubectl -n kserve logs deploy/kserve-controller-manager --tail 40
+        if: failure()
+
   terraform:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: deploy/terraform}}

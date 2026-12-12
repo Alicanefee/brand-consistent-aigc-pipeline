@@ -4,6 +4,7 @@
     AIGC_BACKEND=diffusers  real models on this machine's GPU; AIGC_LORA=path to a LoRA file
     AIGC_BACKEND=comfy      real models; ComfyUI must be running at COMFY_URL
     AIGC_BACKEND=byteplus   BytePlus ModelArk; needs ARK_API_KEY; costs money
+    VLLM_URL=http://...     with diffusers/comfy: the checker runs in a vLLM server instead of in-process
     AIGC_BACKEND=none       no models: workers do the generating (needs REDIS_URL)
 
     AIGC_API_KEYS           see auth.py. Without it there is no login: localhost only
@@ -43,6 +44,14 @@ class DecisionBody(BaseModel):
     note: str = Field(default="", max_length=1000)
 
 
+def _local_inspector():
+    if os.environ.get("VLLM_URL"):
+        from .models_gpu import VllmInspector
+        return VllmInspector()
+    from .models_gpu import QwenInspector
+    return QwenInspector()
+
+
 def build_default() -> Orchestrator:
     backend = os.environ.get("AIGC_BACKEND", "mock")
     if backend == "none":
@@ -56,15 +65,13 @@ def build_default() -> Orchestrator:
                             ScriptedInspector([ok]))
     if backend == "diffusers":
         from .generators import DiffusersGenerator
-        from .models_gpu import QwenInspector
-        inspector = QwenInspector()
+        inspector = _local_inspector()
         # offload: SDXL and the checker share one GPU
         generator = DiffusersGenerator("sdxl", lora=os.environ.get("AIGC_LORA") or None, offload=True)
         return Orchestrator(generator, inspector, llm=inspector.complete)
     if backend == "comfy":
         from .generators import ComfyGenerator
-        from .models_gpu import QwenInspector
-        inspector = QwenInspector()
+        inspector = _local_inspector()
         workflow = ROOT / "workflows" / os.environ.get("AIGC_WORKFLOW", "sdxl_lora.json")
         return Orchestrator(ComfyGenerator(workflow, os.environ.get("COMFY_URL", "http://127.0.0.1:8188")),
                             inspector, llm=inspector.complete)
