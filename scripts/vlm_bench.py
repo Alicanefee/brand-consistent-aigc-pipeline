@@ -1,6 +1,6 @@
 """The checking model two ways: in-process transformers (4-bit, as the pipeline runs it) and a vLLM server.
 
-    vllm serve Qwen/Qwen2.5-VL-7B-Instruct --port 8001 --max-model-len 8192 --limit-mm-per-prompt '{"image": 1}'
+    vllm serve Qwen/Qwen2.5-VL-7B-Instruct --port 8021 --max-model-len 8192 --limit-mm-per-prompt '{"image": 1}'
     python scripts/vlm_bench.py --images outputs/bench --way transformers --out results/vllm/transformers.json
     python scripts/vlm_bench.py --images outputs/bench --way transformers-bf16 --out results/vllm/transformers_bf16.json
     python scripts/vlm_bench.py --images outputs/bench --way vllm --concurrency 1 4 8 --out results/vllm/vllm.json
@@ -31,7 +31,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", required=True)
     ap.add_argument("--way", choices=["transformers", "transformers-bf16", "vllm"], required=True)
-    ap.add_argument("--url", default="http://127.0.0.1:8001")
+    ap.add_argument("--url", default="http://127.0.0.1:8021")
     ap.add_argument("--concurrency", type=int, nargs="+", default=[1])
     ap.add_argument("--out", required=True)
     a = ap.parse_args()

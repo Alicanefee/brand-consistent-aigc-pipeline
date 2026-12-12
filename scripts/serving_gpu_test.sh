@@ -33,9 +33,10 @@ for i in range(16):
 P
 for w in transformers transformers-bf16; do CUDA_VISIBLE_DEVICES=0 python scripts/vlm_bench.py --images outputs/vlm_set --way $w --out "$out/vlm_$w.json" | tee -a "$log"; done
 wait $vllm_install
-CUDA_VISIBLE_DEVICES=1 /workspace/vllm-env/bin/vllm serve Qwen/Qwen2.5-VL-7B-Instruct --port 8001 --max-model-len 8192 \
+CUDA_VISIBLE_DEVICES=1 /workspace/vllm-env/bin/vllm serve Qwen/Qwen2.5-VL-7B-Instruct --port 8021 --max-model-len 8192 \
   --limit-mm-per-prompt '{"image": 1}' >"$out/vllm_server.txt" 2>&1 & vllm=$!
-for _ in $(seq 900); do curl -fs localhost:8001/health >/dev/null && break; sleep 2; done
+for _ in $(seq 900); do curl -fs localhost:8021/health >/dev/null && break; sleep 2; done
+curl -fs localhost:8021/health || say "vLLM did not start"
 python scripts/vlm_bench.py --images outputs/vlm_set --way vllm --concurrency 1 4 8 --out "$out/vlm_vllm.json" | tee -a "$log"
 kill $vllm; sleep 10
 

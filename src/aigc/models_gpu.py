@@ -107,7 +107,7 @@ class VllmInspector(LocalScores):
     def __init__(self, url: str | None = None, model: str = VLM_ID, timeout: float = 300, **kw):
         import os
         super().__init__(**kw)
-        self.url = (url or os.environ.get("VLLM_URL", "http://127.0.0.1:8001")).rstrip("/")
+        self.url = (url or os.environ.get("VLLM_URL", "http://127.0.0.1:8021")).rstrip("/")
         self.model, self.timeout, self.name = model, timeout, f"vllm:{model}"
 
     def _post(self, messages: list[dict], max_tokens: int = 400) -> str:

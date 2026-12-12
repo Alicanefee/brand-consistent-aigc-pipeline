@@ -46,9 +46,9 @@ def test_vllm_inspector_sends_the_image_to_an_openai_style_api(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     insp = models_gpu.VllmInspector.__new__(models_gpu.VllmInspector)  # skip loading CLIP
-    insp.url, insp.model, insp.timeout = "http://vllm:8001", "m", 5
+    insp.url, insp.model, insp.timeout = "http://vllm:8021", "m", 5
     assert insp.ask(Image.new("RGB", (2000, 1000)), "ok?") == "{}"
-    assert sent["url"] == "http://vllm:8001/v1/chat/completions"
+    assert sent["url"] == "http://vllm:8021/v1/chat/completions"
     content = sent["body"]["messages"][0]["content"]
     assert content[0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
     assert sent["body"]["temperature"] == 0
