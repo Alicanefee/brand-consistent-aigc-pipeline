@@ -1,5 +1,5 @@
 # GKE Autopilot: pay per running pod, GPUs only while a worker runs.
-# STATUS: validated in CI; never applied. Applying it costs money.
+# STATUS: validated in CI; not applied yet.
 terraform {
   required_version = ">= 1.6"
   required_providers {
