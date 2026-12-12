@@ -80,7 +80,6 @@ def run_one(case: dict, runs: int, seed: int, save: Path | None) -> dict:
             g.pipe.unet = torch.compile(g.pipe.unet, backend="torch_tensorrt", dynamic=False,
                                         options={"enabled_precisions": {torch.float16}, "truncate_double": True,
                                                  "min_block_size": 1})
-            row["torch_tensorrt"] = torch_tensorrt.__version__
         sync()
         row |= dict(load_s=round(time.perf_counter() - t, 1), dtype=g.dtype,
                     offload=hasattr(g.pipe, "_all_hooks") and bool(g.pipe._all_hooks))
@@ -152,7 +151,7 @@ def main() -> None:
         a.csv.parent.mkdir(parents=True, exist_ok=True)
         new = not a.csv.exists()
         with a.csv.open("a", newline="", encoding="utf-8") as fh:
-            w = csv.DictWriter(fh, FIELDS)
+            w = csv.DictWriter(fh, FIELDS, extrasaction="ignore")
             if new:
                 w.writeheader()
             w.writerow(row)

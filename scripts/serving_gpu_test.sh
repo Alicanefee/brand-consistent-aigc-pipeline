@@ -47,7 +47,7 @@ python scripts/triton_serve.py bench --concurrency 1 2 --requests 8 --out "$out/
 kill $tr; sleep 10
 
 say "5 kserve on the GPU"
-CUDA_VISIBLE_DEVICES=0 AIGC_BACKEND=diffusers AIGC_KIND=sdxl-lcm python -m aigc.kserve_model >"$out/kserve_server.txt" 2>&1 & ks=$!
+CUDA_VISIBLE_DEVICES=0 AIGC_BACKEND=diffusers AIGC_KIND=sdxl-lcm python -m aigc.kserve_model --grpc_port 8091 >"$out/kserve_server.txt" 2>&1 & ks=$!
 for _ in $(seq 600); do curl -fs localhost:8080/v1/models/aigc-sdxl | grep -q true && break; sleep 2; done
 for i in 0 1 2 3 4 5; do curl -s -o /dev/null -w "kserve request $i: %{time_total} s\n" -X POST localhost:8080/v1/models/aigc-sdxl:predict \
   -H 'Content-Type: application/json' -d "{\"instances\": [{\"prompt\": \"photo of a ceramic coffee cup\", \"seed\": $i, \"steps\": 4, \"cfg\": 1.5}]}"; done | tee -a "$log"
