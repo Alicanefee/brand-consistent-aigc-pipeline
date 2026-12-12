@@ -16,7 +16,8 @@ from PIL import Image, ImageOps
 from aigc.config import brand_rules
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = {"own", "CC0-1.0", "CC-BY-4.0", "public-domain"}
+# "permission": the owner of the photos agreed in writing; source_url and author name the owner.
+ALLOWED = {"own", "permission", "CC0-1.0", "CC-BY-4.0", "public-domain"}
 HOLDOUT_EVERY = 6  # every 6th photo, about 17 %
 
 
@@ -69,6 +70,13 @@ def prepare(raw: Path, table: Path, out: Path, size: int = 1024, **limits) -> tu
 
 
 if __name__ == "__main__":
+    import argparse
+
     sys.stdout.reconfigure(encoding="utf-8")
-    train, hold = prepare(ROOT / "data/raw", ROOT / "data/licenses.csv", ROOT / "data/lora")
-    print(f"{train} training photos, {hold} holdout photos in data/lora")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", type=Path, default=ROOT / "data/raw")
+    ap.add_argument("--licenses", type=Path, default=ROOT / "data/licenses.csv")
+    ap.add_argument("--out", type=Path, default=ROOT / "data/lora")
+    a = ap.parse_args()
+    train, hold = prepare(a.raw, a.licenses, a.out)
+    print(f"{train} training photos, {hold} holdout photos in {a.out}")

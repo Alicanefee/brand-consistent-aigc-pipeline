@@ -66,12 +66,29 @@ def test_dataset_split(photos, tmp_path):
     assert len((tmp_path / "out/train/metadata.jsonl").read_text().splitlines()) == 17
 
 
-@pytest.mark.parametrize("change", [{"license": "unknown"}, {"license": "CC-BY-4.0"}, {"caption": ""}, {"file": "x.jpg"}])
+@pytest.mark.parametrize("change", [{"license": "unknown"}, {"license": "CC-BY-4.0"}, {"license": "permission"},
+                                    {"caption": ""}, {"file": "x.jpg"}])
 def test_dataset_refuses_bad_records(photos, change):
     rows, write = photos
     rows[3].update(change)
     with pytest.raises(SystemExit):
         prepare_dataset.validate(*write(rows))
+
+
+def test_dataset_accepts_owner_permission(photos):
+    rows, write = photos
+    rows[3].update(license="permission", author="the owner", source_url="https://example.com/p")
+    assert len(prepare_dataset.validate(*write(rows))) == 20
+
+
+def test_brand_rules_from_a_private_file(tmp_path, monkeypatch):
+    from aigc.config import brand_rules
+    f = tmp_path / "rules.yaml"
+    f.write_text("brand: {name: x, trigger: zzz, product: bag}\n")
+    monkeypatch.setenv("AIGC_BRAND_RULES", str(f))
+    assert brand_rules()["brand"]["trigger"] == "zzz"
+    monkeypatch.delenv("AIGC_BRAND_RULES")
+    assert brand_rules()["brand"]["trigger"] == "kmrl"
 
 
 def test_dataset_refuses_too_few(photos):

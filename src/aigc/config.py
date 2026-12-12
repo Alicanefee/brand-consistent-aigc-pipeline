@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -15,7 +16,8 @@ def load_yaml(path: str | Path) -> dict:
 
 
 def brand_rules() -> dict:
-    return load_yaml("configs/brand_rules.yaml")
+    """configs/brand_rules.yaml, or the file in AIGC_BRAND_RULES (a real brand's rules kept out of the repo)."""
+    return load_yaml(os.environ.get("AIGC_BRAND_RULES") or "configs/brand_rules.yaml")
 
 
 def pipeline_config() -> dict:
