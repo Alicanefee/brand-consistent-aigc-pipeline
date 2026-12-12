@@ -44,6 +44,7 @@ flowchart LR
 | I. Docker Compose, Kubernetes autoscaling | done | yes: in CI and on Google Cloud Shell, mock models | **not yet** |
 | J. Google Cloud (Terraform) | done | validated only, never applied | **not yet** |
 | K. Run on a rented GPU, CDN in front | done | public-asset route tested | yes: one-hour RunPod trial behind Cloudflare, see [results/runpod](results/runpod/README.md); stopped afterwards |
+| L. Other serving: Ray Serve, vLLM, Triton, KServe, TensorRT | done | KServe on kind in CI, Ray Serve with mock replicas | yes: 2 x RTX PRO 4000 on RunPod, see [results/serving](results/serving/README.md); KServe on a GPU cluster **not yet** |
 | BytePlus ModelArk (Seedream, Seedance, Seed) | done | yes: fake server | not needed; **no live call yet** |
 
 ## Measured

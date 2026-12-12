@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-12",
+  "machine": "RunPod pod, 2 x NVIDIA RTX PRO 4000 Blackwell (24 GB), 48 vCPU, 125 GB RAM, torch 2.8.0+cu129",
+  "redis_queue": {
+    "what": "API + Redis Streams + one worker per GPU; each job = SDXL 30 steps (CPU offload) + the Qwen2.5-VL check",
+    "one_gpu": {
+      "jobs": 4,
+      "seconds": 74.8,
+      "jobs_per_min": 3.21,
+      "lost": 0
+    },
+    "two_gpus": {
+      "jobs": 8,
+      "seconds": 74.7,
+      "jobs_per_min": 6.43,
+      "lost": 0
+    },
+    "speed_up": 2.0,
+    "worker_killed_mid_job": {
+      "jobs": 4,
+      "seconds": 101.3,
+      "lost": 0,
+      "repeated_steps": 0,
+      "taken_over_by_restarted_worker": 1
+    }
+  },
+  "ray_serve": {
+    "what": "Ray Serve 2.61, one SDXL replica per GPU, generation only (30 steps, no offload, no check)",
+    "one_replica": {
+      "jobs": 4,
+      "seconds": 29.4,
+      "jobs_per_min": 8.16,
+      "lost": 0
+    },
+    "two_replicas": {
+      "jobs": 8,
+      "seconds": 30.6,
+      "jobs_per_min": 15.71,
+      "lost": 0
+    },
+    "speed_up": 1.93,
+    "replica_killed_no_retry": {
+      "jobs": 8,
+      "ok": 7,
+      "lost": 1,
+      "error": "ActorDiedError"
+    },
+    "replica_killed_one_client_retry": {
+      "jobs": 8,
+      "ok": 8,
+      "lost": 0
+    },
+    "note": "a first kill run in ray.json fired after all jobs had finished and is not counted"
+  },
+  "checker_qwen2_5_vl_7b": {
+    "images": 16,
+    "transformers_nf4": {
+      "images_per_min": 16.11,
+      "s_per_image": 3.71,
+      "peak_vram_gb": 6.79,
+      "load_s": 81.2,
+      "valid_answers": 16,
+      "agree_with_bf16": "78/80"
+    },
+    "transformers_bf16": {
+      "images_per_min": 21.42,
+      "s_per_image": 2.79,
+      "peak_vram_gb": 17.02,
+      "load_s": 101.7,
+      "valid_answers": 16
+    },
+    "vllm_bf16": {
+      "concurrency_1": {
+        "images_per_min": 23.72,
+        "s_per_request": 2.54
+      },
+      "concurrency_4": {
+        "images_per_min": 97.32,
+        "s_per_request": 2.43
+      },
+      "concurrency_8": {
+        "images_per_min": 187.29,
+        "s_per_request": 2.47
+      },
+      "valid_answers": 16,
+      "agree_with_bf16": "78/80",
+      "gpu": "a second GPU of its own"
+    },
+    "note": "16 images only; the concurrency 4 and 8 figures are short runs"
+  },
+  "triton_pytriton": {
+    "what": "SDXL + LCM 4 steps, 1024 px, behind Triton (PyTriton), dynamic batching up to 2",
+    "concurrency_1": {
+      "s_per_image": 1.93,
+      "median_latency_s": 1.93
+    },
+    "concurrency_2": {
+      "s_per_image": 1.76,
+      "median_latency_s": 3.51
+    }
+  },
+  "kserve_predictor_on_gpu": {
+    "what": "aigc.kserve_model (V1 protocol), SDXL + LCM 4 steps, 1024 px, PNG in base64, no Kubernetes",
+    "s_per_request": [
+      2.29,
+      1.97,
+      2.07,
+      2.06,
+      2.05,
+      2.04
+    ]
+  },
+  "direct_baseline_same_gpu": {
+    "sdxl_fp16_30_steps_s_per_image": 7.45,
+    "sdxl_lcm_4_steps_fp16_s_per_image": 1.79
+  },
+  "cost_usd": 0.97,
+  "tensorrt": {
+    "what": "torch.compile(backend='torch_tensorrt'), Torch-TensorRT 2.8.0, float16, 1 x RTX PRO 4000, median of 3",
+    "sdxl_30_steps": {
+      "pytorch_s": 7.49,
+      "tensorrt_s": 15.88,
+      "tensorrt_first_call_s": 80.8
+    },
+    "sdxl_lcm_4_steps": {
+      "pytorch_s": 1.68,
+      "tensorrt_s": 2.44,
+      "tensorrt_first_call_s": 66.7,
+      "note": "LCM LoRA fused into the UNet before compiling"
+    },
+    "peak_vram_gb": {
+      "pytorch": 12.1,
+      "tensorrt": 16.3
+    },
+    "finding": "slower with TensorRT here; many graph breaks. Full UNet engine export not tried"
+  }
+}

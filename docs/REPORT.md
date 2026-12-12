@@ -130,7 +130,21 @@ T4: LCM 4 steps is 3.9x faster than 30 steps (2.91 s against 11.33 s), all 12 pi
 
 Exported pictures have a public, cacheable address. Behind a Cloudflare tunnel on a real domain the edge cached them
 (`MISS`, then `HIT`), while API answers stayed uncached and keyed. From the test laptop this was **not** faster than going
-to the origin directly. Two-GPU scaling was not measured.
+to the origin directly.
+
+### Two GPUs, and other ways to serve
+
+On 2 x RTX PRO 4000 (24 GB), stopped afterwards ([results](../results/serving/README.md)):
+
+- **Scaling.** The Redis queue went from 3.21 to 6.43 jobs a minute with a second GPU (2.00x); Ray Serve from 8.16 to
+  15.71 (1.93x). A worker killed in the middle of a job lost nothing in the queue; a Ray replica killed the same way
+  lost 1 of 8 requests unless the client retried.
+- **Checker on vLLM.** Qwen2.5-VL-7B served by vLLM checked 187 images a minute with 8 requests at once, against 16
+  in-process (4-bit) and 21 (bf16). One request at a time it was no faster. Yes/no answers matched bf16 in 78 of 80.
+- **Triton** with dynamic batching: 1.76 s per image against 1.93 s one at a time, at twice the latency.
+  **KServe** predictor: 2.05 s per request against 1.79 s for a direct call.
+- **TensorRT** (Torch-TensorRT through `torch.compile`) made SDXL about 2x *slower* (15.9 s against 7.5 s; LCM 2.4 s
+  against 1.7 s): many graph breaks. A full UNet engine export was not tried.
 
 ### Other runs
 
